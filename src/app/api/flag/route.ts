@@ -1,5 +1,4 @@
-import { flagSource } from "@/lib/countries";
-import { validCountry } from "@/lib/ranking";
+import { flagSource, validCountry } from "@/lib/countries";
 
 // Bandera de un país (?c=CO) para el juego, desde el mismo sitio (sin
 // problemas de CORS en WebGL). Se guarda en caché un día.

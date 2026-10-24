@@ -73,6 +73,8 @@ const es = {
     canvasLabel: "Juego Firme por la Patria",
     focusHint: "Haz clic en el juego para usar el teclado y el ratón.",
     fullscreen: "Pantalla completa",
+    fullscreenTap: "Jugar en pantalla completa",
+    exitFullscreen: "Salir de pantalla completa",
   },
   result: {
     title: "¡Misión cumplida!",
@@ -167,6 +169,8 @@ const en: Dictionary = {
     canvasLabel: "Firme por la Patria game",
     focusHint: "Click the game to use the keyboard and mouse.",
     fullscreen: "Full screen",
+    fullscreenTap: "Play in full screen",
+    exitFullscreen: "Exit full screen",
   },
   result: {
     title: "Mission accomplished!",

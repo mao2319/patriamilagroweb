@@ -1,4 +1,5 @@
-import { validCountry } from "@/lib/ranking";
+/** Código de país de dos letras («CO») o null. */
+export const validCountry = (country: string | null | undefined) => (country && /^[A-Z]{2}$/.test(country) ? country : null);
 
 // País de la conexión del jugador para mostrarlo junto a su personaje (bandera
 // y nombre). En producción lo da Vercel; en local se simula con ?pais=XX y,

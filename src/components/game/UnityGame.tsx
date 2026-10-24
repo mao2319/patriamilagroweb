@@ -9,7 +9,6 @@ import type { Dictionary } from "@/i18n/dictionaries";
 // inventar porcentajes. Si el navegador no soporta WebGL 2, lo dice y no carga.
 
 interface UnityInstance {
-  SetFullscreen(fullscreen: number): void;
   Quit(): Promise<void>;
 }
 
@@ -39,6 +38,33 @@ function supportsWebGL2(): boolean {
 
 const noSubscribe = () => () => undefined;
 
+// Celular o tableta (el dedo es el puntero principal).
+const isTouch = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
+
+type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+type LockableOrientation = ScreenOrientation & { lock?: (orientation: string) => Promise<void> };
+
+/**
+ * Pone el marco del juego en pantalla completa y, en el celular, en horizontal.
+ * Devuelve false si el navegador no tiene pantalla completa para elementos
+ * (Safari en iPhone): entonces el juego se expande a toda la ventana.
+ */
+async function enterFullscreen(frame: FullscreenElement): Promise<boolean> {
+  try {
+    if (frame.requestFullscreen) await frame.requestFullscreen({ navigationUI: "hide" });
+    else if (frame.webkitRequestFullscreen) await frame.webkitRequestFullscreen();
+    else return false;
+  } catch {
+    return false;
+  }
+  try {
+    await (screen.orientation as LockableOrientation | undefined)?.lock?.("landscape");
+  } catch {
+    // Algunos navegadores no dejan fijar la orientación: el aviso de girar el teléfono sigue.
+  }
+  return true;
+}
+
 interface UnityGameProps {
   t: Dictionary;
   buildUrl: string;
@@ -49,6 +75,12 @@ interface UnityGameProps {
 
 export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: UnityGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  // Sin pantalla completa del navegador (iPhone): el juego ocupa toda la ventana.
+  const [expanded, setExpanded] = useState(false);
+  // En el celular, al cargar, se ofrece entrar a pantalla completa (necesita un toque).
+  const touch = useSyncExternalStore(noSubscribe, isTouch, () => false);
+  const [offerFullscreen, setOfferFullscreen] = useState(true);
   const instanceRef = useRef<UnityInstance | null>(null);
   // En el servidor se asume soporte; en el navegador se comprueba de verdad.
   const supported = useSyncExternalStore(noSubscribe, supportsWebGL2, () => true);
@@ -123,11 +155,36 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
     setSlow(false);
     setAttempt((value) => value + 1);
   }, []);
-  const fullscreen = useCallback(() => instanceRef.current?.SetFullscreen(1), []);
+  const fullscreen = useCallback(async () => {
+    setOfferFullscreen(false);
+    const frame = frameRef.current;
+    if (!frame) return;
+    if (!(await enterFullscreen(frame))) setExpanded(true);
+    canvasRef.current?.focus();
+  }, []);
+  const exitExpanded = useCallback(() => setExpanded(false), []);
+
+  // Expandido, la página no se desplaza por detrás.
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [expanded]);
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black">
+      <div
+        ref={frameRef}
+        className={
+          expanded
+            ? "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black"
+            : "relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none"
+        }
+      >
         {supported && (
           <canvas
             key={attempt}
@@ -164,6 +221,25 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface p-6 text-center" role="alert">
             <p className="max-w-md text-lg">{t.play.unsupported}</p>
           </div>
+        )}
+
+        {status === "ready" && touch && offerFullscreen && !expanded && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/60 p-6">
+            <button type="button" onClick={fullscreen} className="min-h-14 rounded-full bg-accent px-8 text-lg font-bold text-accent-ink shadow-lg">
+              {t.play.fullscreenTap}
+            </button>
+          </div>
+        )}
+
+        {expanded && (
+          <button
+            type="button"
+            onClick={exitExpanded}
+            aria-label={t.play.exitFullscreen}
+            className="absolute left-2 top-2 z-10 grid size-10 place-items-center rounded-full bg-black/50 text-xl font-bold text-white"
+          >
+            ×
+          </button>
         )}
 
         {/* En el celular el juego va en horizontal. */}

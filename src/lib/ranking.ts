@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { countryName, validCountry } from "@/lib/countries";
 
 // Ranking del juego: jugadores y puntajes en Supabase, siempre desde el
 // servidor del portal (llave de servidor). El juego nunca habla con la base de
@@ -15,6 +16,8 @@ export interface RankRow {
   rank: number;
   name: string;
   country: string | null;
+  /** Nombre del país en español («Colombia»); vacío si no se sabe. */
+  countryName: string;
   best: number;
   me: boolean;
 }
@@ -58,7 +61,7 @@ export function nameProblem(raw: string): string | null {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const validId = (id: unknown): id is string => typeof id === "string" && UUID.test(id);
 export const validSecret = (secret: unknown): secret is string => typeof secret === "string" && secret.length >= 16 && secret.length <= 128;
-export const validCountry = (country: string | null | undefined) => (country && /^[A-Z]{2}$/.test(country) ? country : null);
+export { validCountry };
 
 interface PlayerRow {
   id: string;
@@ -135,6 +138,13 @@ export async function getRanking(scope: Scope, country: string | null, playerId:
     });
     me = rows[0] ?? null;
   }
-  const rows: RankRow[] = top.map((row) => ({ rank: Number(row.rank), name: row.name, country: row.country, best: row.best, me: row.player_id === playerId }));
+  const rows: RankRow[] = top.map((row) => ({
+    rank: Number(row.rank),
+    name: row.name,
+    country: row.country,
+    countryName: row.country ? countryName(row.country) : "",
+    best: row.best,
+    me: row.player_id === playerId,
+  }));
   return { scope, country, top: rows, me };
 }
