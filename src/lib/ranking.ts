@@ -148,3 +148,18 @@ export async function getRanking(scope: Scope, country: string | null, playerId:
   }));
   return { scope, country, top: rows, me };
 }
+
+// ── En línea y visualizaciones ──
+
+/**
+ * Una sesión del juego avisa que sigue conectada (y, la primera vez, suma una
+ * visualización). Devuelve cuántos hay en línea y el total de visualizaciones.
+ */
+export async function heartbeat(session: string, visit: boolean): Promise<{ online: number; views: number }> {
+  const rows: { online: number; views: number }[] = await rest("rpc/heartbeat", {
+    method: "POST",
+    body: JSON.stringify({ p_session: session, p_visit: visit }),
+  });
+  const row = rows?.[0];
+  return { online: Math.max(0, Number(row?.online ?? 0)), views: Math.max(0, Number(row?.views ?? 0)) };
+}
