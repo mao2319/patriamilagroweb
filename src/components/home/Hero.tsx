@@ -60,7 +60,7 @@ function Logo({ t }: { t: Dictionary }) {
       <span className="relative">
         <span className="game-outline text-7xl text-accent sm:text-[9rem]">{big}</span>
         {tag && (
-          <span className="absolute -right-4 top-1 translate-x-full rotate-12 rounded-xl border-4 border-white bg-game-pink px-3 py-1 text-lg text-white sm:-right-2 sm:top-4 sm:text-3xl">
+          <span className="absolute right-0 top-1 translate-x-1/3 rotate-12 rounded-xl border-4 border-white bg-game-pink px-3 py-1 text-lg text-white sm:-right-2 sm:top-4 sm:translate-x-full sm:text-3xl">
             {tag}
           </span>
         )}
