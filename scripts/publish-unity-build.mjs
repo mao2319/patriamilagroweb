@@ -54,10 +54,10 @@ for (const name of files) {
       // Caché corta: al publicar una build nueva, los jugadores la reciben pronto.
       "--cache-control-max-age", "300",
       "--content-type", type,
-      "--rw-token", token,
     ],
-    // Sin la variable OIDC: la CLI exige usar un solo tipo de credencial.
-    { stdio: "inherit", shell: process.platform === "win32", env: { ...process.env, VERCEL_OIDC_TOKEN: "" } },
+    // La llave va por variable de entorno (no en la línea de comandos, que npm
+    // imprime) y sin la variable OIDC: la CLI exige un solo tipo de credencial.
+    { stdio: "inherit", shell: process.platform === "win32", env: { ...process.env, BLOB_READ_WRITE_TOKEN: token, VERCEL_OIDC_TOKEN: "" } },
   );
 }
 console.log("Build de Unity publicada en Vercel Blob.");
