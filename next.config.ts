@@ -25,6 +25,16 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // El dominio del juego es patriamilagrogame.com: quien entra por la dirección
+  // de Vercel (o por www) pasa al dominio, con la misma ruta (/jugar, /admin…).
+  async redirects() {
+    return ["patriamilagroweb.vercel.app", "www.patriamilagrogame.com"].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: "https://patriamilagrogame.com/:path*",
+      permanent: true,
+    }));
+  },
   // /admin sube fotos de misiones (hasta 4 MB) con una Server Action.
   experimental: {
     serverActions: { bodySizeLimit: "4.5mb" },
