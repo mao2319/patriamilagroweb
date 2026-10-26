@@ -4,6 +4,7 @@ import { adminEnabled, isAdmin } from "@/lib/adminSession";
 import { canSaveMissions, getGameContent } from "@/lib/missionStore";
 import { listAdRequests } from "@/lib/adRequests";
 import { todayInColombia } from "@/lib/seasons";
+import StatsPanel from "./StatsPanel";
 import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ async function AdminContent() {
       {!canSaveMissions() && (
         <p className="rounded-2xl border border-danger p-4">Falta BLOB_READ_WRITE_TOKEN: puedes ver las misiones, pero no guardar cambios.</p>
       )}
+      <StatsPanel />
       <HomeEditor home={home} />
       <SplashEditor splashUrl={splashUrl} />
       <SeasonEditor seasons={seasons} active={season} />

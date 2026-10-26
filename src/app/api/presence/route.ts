@@ -1,4 +1,4 @@
-import { heartbeat, rankingEnabled, validId } from "@/lib/ranking";
+import { heartbeat, presenceDetail, rankingEnabled, validId } from "@/lib/ranking";
 
 // En línea y visualizaciones para el lobby del juego: { session, visit, player }.
 // Cada sesión (una por pestaña) avisa cada 30 s qué jugador es (para el punto
@@ -11,6 +11,20 @@ export async function POST(request: Request) {
   try {
     const counts = await heartbeat(body.session, body.visit === true, validId(body.player) ? body.player : null);
     return Response.json(counts, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("[presence]", error);
+    return Response.json({ error: "presence-failed" }, { status: 502 });
+  }
+}
+
+// Detalle al tocar el contador en el lobby: ?id=<jugador> (para marcarlo).
+// Responde { online, guests, views, today, week, players: [{ name, country, countryName, best, me }] }.
+export async function GET(request: Request) {
+  if (!rankingEnabled()) return Response.json({ error: "ranking-off" }, { status: 503 });
+  const id = new URL(request.url).searchParams.get("id");
+  try {
+    const detail = await presenceDetail(validId(id) ? id : null);
+    return Response.json(detail, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[presence]", error);
     return Response.json({ error: "presence-failed" }, { status: 502 });

@@ -24,7 +24,7 @@ export interface RankRow {
   online: boolean;
 }
 
-async function rest(path: string, init: RequestInit = {}) {
+export async function rest(path: string, init: RequestInit = {}) {
   const response = await fetch(`${url()}/rest/v1/${path}`, {
     ...init,
     cache: "no-store",
@@ -41,7 +41,24 @@ async function rest(path: string, init: RequestInit = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-const hash = (secret: string) => createHash("sha256").update(`firme-ranking:${secret}`).digest("hex");
+/** Cuántas filas tiene una tabla (sin traerlas). */
+export async function restCount(table: string): Promise<number> {
+  const response = await fetch(`${url()}/rest/v1/${table}?select=*`, {
+    method: "HEAD",
+    cache: "no-store",
+    headers: {
+      apikey: key(),
+      ...(key().startsWith("eyJ") ? { Authorization: `Bearer ${key()}` } : {}),
+      Prefer: "count=exact",
+    },
+  });
+  if (!response.ok) throw new Error(`Supabase ${response.status}`);
+  // Content-Range: 0-24/1234 (o */0 si está vacía).
+  const total = Number((response.headers.get("content-range") ?? "").split("/")[1]);
+  return Number.isFinite(total) ? total : 0;
+}
+
+export const hash = (secret: string) => createHash("sha256").update(`firme-ranking:${secret}`).digest("hex");
 
 // ── Nombres ──
 const BLOCKED = ["puta", "puto", "mierda", "marica", "gonorrea", "hijueputa", "malparido", "verga", "culo", "fuck", "shit"];
@@ -72,9 +89,20 @@ interface PlayerRow {
   country: string | null;
 }
 
-async function findPlayer(id: string): Promise<PlayerRow | null> {
+export async function findPlayer(id: string): Promise<PlayerRow | null> {
   const rows: PlayerRow[] = await rest(`players?id=eq.${id}&select=id,secret_hash,name,country`);
   return rows[0] ?? null;
+}
+
+/**
+ * ¿Es un secreto válido de este jugador? El del dispositivo donde se creó o el
+ * de otro dispositivo que entró con su cuenta de correo (player_secrets).
+ */
+export async function secretMatches(player: PlayerRow, secret: string): Promise<boolean> {
+  const hashed = hash(secret);
+  if (player.secret_hash === hashed) return true;
+  const rows: { player_id: string }[] = await rest(`player_secrets?secret_hash=eq.${hashed}&select=player_id`);
+  return rows.some((row) => row.player_id === player.id);
 }
 
 /** ¿Lo tiene otro jugador? (sin distinguir mayúsculas). */
@@ -93,7 +121,7 @@ export async function registerPlayer(id: string, secret: string, rawName: string
   const name = cleanName(rawName);
   const problem = nameProblem(name);
   const existing = await findPlayer(id);
-  if (existing && existing.secret_hash !== hash(secret)) return { ok: false, reason: "secret" };
+  if (existing && !(await secretMatches(existing, secret))) return { ok: false, reason: "secret" };
   if (problem) return { ok: false, reason: problem as "short" };
   if (await nameTaken(name, id)) return { ok: false, reason: "taken" };
   if (existing) {
@@ -110,7 +138,7 @@ export async function registerPlayer(id: string, secret: string, rawName: string
 /** Guarda el puntaje de una partida (solo si el secreto es del jugador). */
 export async function submitScore(id: string, secret: string, levelId: string, score: number, timeSeconds: number, won: boolean, country: string | null) {
   const player = await findPlayer(id);
-  if (!player || player.secret_hash !== hash(secret)) return false;
+  if (!player || !(await secretMatches(player, secret))) return false;
   await rest("scores", {
     method: "POST",
     body: JSON.stringify({
@@ -165,4 +193,39 @@ export async function heartbeat(session: string, visit: boolean, player: string 
   });
   const row = rows?.[0];
   return { online: Math.max(0, Number(row?.online ?? 0)), views: Math.max(0, Number(row?.views ?? 0)) };
+}
+
+export interface PresenceDetail {
+  online: number;
+  guests: number;
+  views: number;
+  today: number;
+  week: number;
+  players: { name: string; country: string | null; countryName: string; best: number; me: boolean }[];
+}
+
+/**
+ * El detalle del contador del lobby: quiénes están jugando ahora (nombre, país
+ * y mejor puntaje), los invitados sin nombre y las visitas de hoy, de la
+ * semana y en total.
+ */
+export async function presenceDetail(playerId: string | null, limit = 50): Promise<PresenceDetail> {
+  const raw = await rest("rpc/presence_detail", { method: "POST", body: JSON.stringify({ p_limit: limit }) });
+  const data = (raw ?? {}) as Record<string, unknown>;
+  const count = (value: unknown) => Math.max(0, Number(value ?? 0) || 0);
+  const players = Array.isArray(data.players) ? (data.players as { id: string; name: string; country: string | null; best: number }[]) : [];
+  return {
+    online: count(data.online),
+    guests: count(data.guests),
+    views: count(data.views),
+    today: count(data.today),
+    week: count(data.week),
+    players: players.map((row) => ({
+      name: row.name,
+      country: row.country,
+      countryName: row.country ? countryName(row.country) : "",
+      best: count(row.best),
+      me: row.id === playerId,
+    })),
+  };
 }
