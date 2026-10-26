@@ -55,9 +55,10 @@ const isBlobUrl = (value: unknown): value is string => typeof value === "string"
 
 async function readData(): Promise<StoredData> {
   const empty: StoredData = { missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
-  if (!canSaveMissions()) return empty;
-  // Siempre la versión actual (lo último que se guardó en /admin).
+  // Siempre la versión actual (lo último que se guardó en /admin). Va antes de
+  // todo: sin el Blob configurado la página tampoco se arma en el build (usa la fecha de hoy).
   await connection();
+  if (!canSaveMissions()) return empty;
   try {
     const blob = await head(DATA_PATH);
     const response = await fetch(`${blob.url}?t=${Date.now()}`, { cache: "no-store" });
