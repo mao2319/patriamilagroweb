@@ -12,6 +12,7 @@ import {
   replacePhoto,
   saveAd,
   saveHome,
+  saveLobbyAds,
   saveMission,
   savePhrases,
   saveSeasons,
@@ -64,6 +65,15 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
     ok: true,
     message: "Guardado. El juego lo muestra en menos de un minuto.",
   };
+}
+
+export async function updateLobbyAds(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return { message: "Tu sesión terminó. Vuelve a entrar." };
+  if (!canSaveMissions()) return { message: "Falta BLOB_READ_WRITE_TOKEN: no se puede guardar." };
+  const enabled = form.get("lobbyAds") === "on";
+  await saveLobbyAds(enabled);
+  refresh();
+  return { ok: true, message: enabled ? "Vallas del lobby encendidas." : "Vallas del lobby apagadas: el juego ya no las muestra." };
 }
 
 export async function updatePhrases(_: FormState, form: FormData): Promise<FormState> {

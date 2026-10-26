@@ -34,7 +34,7 @@ async function AdminContent() {
   }
   if (!(await isAdmin())) return <LoginForm />;
 
-  const [{ missions, splashUrl, home, seasons, season, ads, phrases }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
+  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -50,7 +50,7 @@ async function AdminContent() {
       <HomeEditor home={home} />
       <SplashEditor splashUrl={splashUrl} />
       <SeasonEditor seasons={seasons} active={season} />
-      <AdsEditor ads={ads} missions={missions} requests={requests} today={todayInColombia()} />
+      <AdsEditor ads={ads} missions={missions} requests={requests} today={todayInColombia()} lobbyAds={lobbyAds} />
       <PhrasesEditor phrases={phrases} />
       <h2 className="mt-2 text-xl font-bold">Misiones</h2>
       <div className="flex flex-col gap-6">

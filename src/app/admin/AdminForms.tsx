@@ -7,7 +7,19 @@ import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads"
 import type { AdRequest } from "@/lib/adRequests";
 import { SEASON_THEMES, suggestedDates, type SeasonId, type SeasonSettings } from "@/lib/seasons";
 import { MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
-import { login, logout, removeAd, updateAd, updateHome, updateMission, updatePhrases, updateSeasons, updateSplash, type FormState } from "./actions";
+import {
+  login,
+  logout,
+  removeAd,
+  updateAd,
+  updateHome,
+  updateLobbyAds,
+  updateMission,
+  updatePhrases,
+  updateSeasons,
+  updateSplash,
+  type FormState,
+} from "./actions";
 
 const field = "w-full rounded-xl border border-white/15 bg-background px-3 py-2 text-foreground";
 const button = "rounded-full bg-accent px-5 py-2 font-bold text-accent-ink disabled:opacity-60";
@@ -396,7 +408,39 @@ export function SeasonEditor({ seasons, active }: { seasons: SeasonSettings; act
 }
 
 /** Pautas publicitarias: la lista (cada una editable) y el formulario para crear una nueva. */
-export function AdsEditor({ ads, missions, requests, today }: { ads: Ad[]; missions: Mission[]; requests: AdRequest[]; today: string }) {
+/** Encender o apagar las dos vallas de pauta del lobby. */
+function LobbyAdsToggle({ enabled }: { enabled: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(updateLobbyAds, {});
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3 rounded-2xl bg-background/60 p-4">
+      <label className="flex items-center gap-2 font-semibold">
+        <input type="checkbox" name="lobbyAds" defaultChecked={enabled} /> Mostrar las vallas de pauta en el lobby
+      </label>
+      <button type="submit" disabled={pending} className={button}>
+        {pending ? "Guardando…" : "Guardar"}
+      </button>
+      {state.message && (
+        <p role="status" className={state.ok ? "text-accent" : "text-danger"}>
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+export function AdsEditor({
+  ads,
+  missions,
+  requests,
+  today,
+  lobbyAds,
+}: {
+  ads: Ad[];
+  missions: Mission[];
+  requests: AdRequest[];
+  today: string;
+  lobbyAds: boolean;
+}) {
   return (
     <section className="flex flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-6" aria-labelledby="pautas-titulo">
       <div className="flex flex-col gap-1">
@@ -409,6 +453,7 @@ export function AdsEditor({ ads, missions, requests, today }: { ads: Ad[]; missi
           al menos 2 vallas y 1 fachada, y el lobby 2 vallas; las que no tengan pauta dicen «Pauta aquí».
         </p>
       </div>
+      <LobbyAdsToggle enabled={lobbyAds} />
       <details className="rounded-2xl border-2 border-accent p-4" open={ads.length === 0}>
         <summary className="cursor-pointer font-bold">+ Crear nueva pauta</summary>
         <AdForm missions={missions} today={today} />

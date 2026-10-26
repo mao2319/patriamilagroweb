@@ -7,7 +7,9 @@ export const GAME_EVENT = "firme:game-event";
 export type GameEvent =
   | { type: "ready" }
   | { type: "levelCompleted"; levelId: string; timeSeconds: number; score: number; objectivesDone: number; objectivesTotal: number }
-  | { type: "levelFailed"; levelId: string; reason: string };
+  | { type: "levelFailed"; levelId: string; reason: string }
+  /** En qué parte está el juego: el lobby (se puede ver vertical) o un nivel (horizontal y pantalla completa). */
+  | { type: "scene"; scene: "lobby" | "level" };
 
 const LEVEL_ID = /^[a-z0-9_]{1,64}$/;
 const REASON = /^[A-Za-z]{1,32}$/;
@@ -38,6 +40,9 @@ export function parseGameEvent(detail: unknown): GameEvent | null {
       if (typeof reason !== "string" || !REASON.test(reason)) return null;
       return { type: "levelFailed", levelId, reason };
     }
+
+    case "scene":
+      return data.scene === "lobby" || data.scene === "level" ? { type: "scene", scene: data.scene } : null;
 
     default:
       return null;

@@ -30,6 +30,8 @@ interface StoredData {
   ads: Ad[];
   /** Frases de captura y mensajes al acercarse (se suman a las del juego). */
   phrases: GamePhrases;
+  /** Se ven las vallas de pauta del lobby (se apagan desde /admin). */
+  lobbyAds: boolean;
 }
 
 export interface GameContent {
@@ -41,6 +43,7 @@ export interface GameContent {
   season: SeasonId | null;
   ads: Ad[];
   phrases: GamePhrases;
+  lobbyAds: boolean;
 }
 
 const emptyHome = (): HomeContent => ({ heroUrl: null, lead: "", leadEn: "" });
@@ -51,7 +54,7 @@ export const canSaveMissions = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const isBlobUrl = (value: unknown): value is string => typeof value === "string" && /^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(value);
 
 async function readData(): Promise<StoredData> {
-  const empty: StoredData = { missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases() };
+  const empty: StoredData = { missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
   if (!canSaveMissions()) return empty;
   // Siempre la versión actual (lo último que se guardó en /admin).
   await connection();
@@ -72,6 +75,7 @@ async function readData(): Promise<StoredData> {
       seasons: sanitizeSeasons(record.seasons),
       ads: sanitizeAds(record.ads),
       phrases: sanitizePhrases(record.phrases),
+      lobbyAds: record.lobbyAds !== false,
     };
   } catch {
     // Aún no se ha editado nada (o el Blob no responde): valores por defecto.
@@ -91,7 +95,14 @@ async function writeData(data: StoredData) {
 
 export async function getGameContent(): Promise<GameContent> {
   const data = await readData();
-  return { missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases };
+  return { missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases, lobbyAds: data.lobbyAds };
+}
+
+/** Enciende o apaga las vallas de pauta del lobby. */
+export async function saveLobbyAds(enabled: boolean): Promise<void> {
+  const data = await readData();
+  data.lobbyAds = enabled;
+  await writeData(data);
 }
 
 /** Guarda las frases de captura y los mensajes al acercarse. */

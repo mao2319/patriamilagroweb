@@ -20,6 +20,8 @@ export interface RankRow {
   countryName: string;
   best: number;
   me: boolean;
+  /** Está jugando ahora (punto verde en el ranking). */
+  online: boolean;
 }
 
 async function rest(path: string, init: RequestInit = {}) {
@@ -126,7 +128,7 @@ export async function submitScore(id: string, secret: string, levelId: string, s
 
 /** Los primeros del alcance y el puesto del jugador (si se pasa su id). */
 export async function getRanking(scope: Scope, country: string | null, playerId: string | null, limit = 10) {
-  const top: { rank: number; player_id: string; name: string; country: string | null; best: number }[] = await rest("rpc/leaderboard", {
+  const top: { rank: number; player_id: string; name: string; country: string | null; best: number; online?: boolean }[] = await rest("rpc/leaderboard", {
     method: "POST",
     body: JSON.stringify({ p_scope: scope, p_country: country, p_limit: limit }),
   });
@@ -145,6 +147,7 @@ export async function getRanking(scope: Scope, country: string | null, playerId:
     countryName: row.country ? countryName(row.country) : "",
     best: row.best,
     me: row.player_id === playerId,
+    online: row.online === true,
   }));
   return { scope, country, top: rows, me };
 }
@@ -155,10 +158,10 @@ export async function getRanking(scope: Scope, country: string | null, playerId:
  * Una sesión del juego avisa que sigue conectada (y, la primera vez, suma una
  * visualización). Devuelve cuántos hay en línea y el total de visualizaciones.
  */
-export async function heartbeat(session: string, visit: boolean): Promise<{ online: number; views: number }> {
+export async function heartbeat(session: string, visit: boolean, player: string | null): Promise<{ online: number; views: number }> {
   const rows: { online: number; views: number }[] = await rest("rpc/heartbeat", {
     method: "POST",
-    body: JSON.stringify({ p_session: session, p_visit: visit }),
+    body: JSON.stringify({ p_session: session, p_visit: visit, p_player: player }),
   });
   const row = rows?.[0];
   return { online: Math.max(0, Number(row?.online ?? 0)), views: Math.max(0, Number(row?.views ?? 0)) };

@@ -81,6 +81,8 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
   // En el celular, al cargar, se ofrece entrar a pantalla completa (necesita un toque).
   const touch = useSyncExternalStore(noSubscribe, isTouch, () => false);
   const [offerFullscreen, setOfferFullscreen] = useState(true);
+  // Dónde está el juego (lo avisa Unity): en el lobby el celular puede ir vertical.
+  const [scene, setScene] = useState<"lobby" | "level">("lobby");
   const instanceRef = useRef<UnityInstance | null>(null);
   // En el servidor se asume soporte; en el navegador se comprueba de verdad.
   const supported = useSyncExternalStore(noSubscribe, supportsWebGL2, () => true);
@@ -93,6 +95,14 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
     if (!onGameEvent) return;
     return listenGameEvents(onGameEvent);
   }, [onGameEvent]);
+
+  useEffect(
+    () =>
+      listenGameEvents((event) => {
+        if (event.type === "scene") setScene(event.scene);
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (!supported) return;
@@ -164,6 +174,24 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
   }, []);
   const exitExpanded = useCallback(() => setExpanded(false), []);
 
+  // Al empezar a jugar en el celular, el juego pasa solo a pantalla completa y
+  // horizontal. El navegador exige un toque: se hace con el siguiente toque en el
+  // juego (en iPhone, que no tiene pantalla completa, se expande de una vez).
+  useEffect(() => {
+    if (scene !== "level" || !touch || status !== "ready") return;
+    if (document.fullscreenElement || expanded) return;
+    const frame = frameRef.current;
+    if (!frame) return;
+    const element = frame as FullscreenElement;
+    if (!element.requestFullscreen && !element.webkitRequestFullscreen) {
+      setExpanded(true);
+      return;
+    }
+    const onTouch = () => void fullscreen();
+    frame.addEventListener("pointerup", onTouch, { once: true });
+    return () => frame.removeEventListener("pointerup", onTouch);
+  }, [scene, touch, status, expanded, fullscreen]);
+
   // Expandido, la página no se desplaza por detrás.
   useEffect(() => {
     if (!expanded) return;
@@ -182,7 +210,10 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
         className={
           expanded
             ? "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black"
-            : "relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none"
+            : `relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none ${
+                // El lobby se puede ver en vertical en el celular: el marco ocupa la pantalla.
+                scene === "lobby" ? "pointer-coarse:portrait:aspect-auto pointer-coarse:portrait:h-[100svh]" : ""
+              }`
         }
       >
         {supported && (
@@ -242,10 +273,12 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           </button>
         )}
 
-        {/* En el celular el juego va en horizontal. */}
-        <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-background/95 p-6 text-center text-lg font-semibold pointer-coarse:portrait:flex">
-          {t.play.rotate}
-        </div>
+        {/* Jugando, en el celular el juego va en horizontal (el lobby se puede ver vertical). */}
+        {scene === "level" && (
+          <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-background/95 p-6 text-center text-lg font-semibold pointer-coarse:portrait:flex">
+            {t.play.rotate}
+          </div>
+        )}
       </div>
 
       {status === "ready" && (
