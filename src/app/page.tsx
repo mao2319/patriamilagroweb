@@ -9,6 +9,7 @@ import MissionCards from "@/components/home/MissionCards";
 import { DEFAULT_LOCALE, getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getGameContent } from "@/lib/missionStore";
 import { DEFAULT_MISSIONS } from "@/lib/missions";
+import { structuredData } from "@/lib/site";
 
 // Lo editado en /admin (portada, texto y misiones), leído una vez por visita.
 const content = cache(getGameContent);
@@ -19,6 +20,8 @@ export default function Home() {
   const t = getDictionary(DEFAULT_LOCALE);
   return (
     <main className="flex flex-1 flex-col">
+      {/* Datos estructurados (schema.org): el juego, el sitio y la empresa, para Google, Bing y los asistentes de IA. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
       <Suspense fallback={<Hero t={t} heroUrl={null} lead={t.home.lead} />}>
         <HeroFromAdmin t={t} />
       </Suspense>

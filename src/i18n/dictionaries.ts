@@ -62,7 +62,7 @@ const es = {
     },
   },
   play: {
-    title: "Firme por la Patria Game",
+    title: "Patria Milagro Game",
     back: "Volver al inicio",
     loading: "Cargando el juego…",
     loadingSlow: "La carga está tardando más de lo normal. Si tu conexión es lenta, espera un poco más o vuelve a intentarlo.",
@@ -158,7 +158,7 @@ const en: Dictionary = {
     },
   },
   play: {
-    title: "Firme por la Patria Game",
+    title: "Patria Milagro Game",
     back: "Back to home",
     loading: "Loading the game…",
     loadingSlow: "Loading is taking longer than usual. If your connection is slow, wait a little longer or try again.",

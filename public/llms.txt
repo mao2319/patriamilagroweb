@@ -1,0 +1,29 @@
+# Firme por la Patria Game
+
+> Juego 3D gratis que se juega en el navegador, en computador o celular, sin instalar nada. Eliges un mapa y una misión en Bogotá, Medellín, Barranquilla o Cali, sigues las pistas y persigues y capturas a los sospechosos. También puedes manejar carros, motos, helicópteros y aviones. Lo hace Capital Games Colombia.
+
+- Sitio oficial: https://patriamilagrogame.com
+- Jugar gratis: https://patriamilagrogame.com/jugar
+- Idiomas: español (principal) e inglés
+- Precio: gratis. La tienda del juego usa monedas que se ganan jugando.
+- Plataformas: navegador web (WebGL) en computador y celular
+
+## Qué se hace en el juego
+
+- Misiones por ciudad: Bogotá (con Monserrate y TransMilenio), Medellín, Barranquilla y Cali.
+- Persecuciones a pie y en vehículos, capturas, rehenes y pistas.
+- Vestidor para personalizar al personaje (ropa de hombre y de mujer), armas y accesorios.
+- Ranking semanal, global y por país. Muestra quién está jugando en este momento.
+- Cuenta opcional con el correo (un código de 6 dígitos, sin contraseña) para guardar el progreso en la nube y seguir en otro dispositivo.
+
+## Páginas
+
+- [Inicio](https://patriamilagrogame.com/): presentación del juego, misiones y cómo pautar.
+- [Jugar](https://patriamilagrogame.com/jugar): el juego a pantalla completa.
+- [Privacidad](https://patriamilagrogame.com/privacidad): qué datos se guardan.
+- [Términos](https://patriamilagrogame.com/terminos): condiciones de uso.
+
+## Contacto
+
+- Empresa: Capital Games Colombia
+- Publicidad dentro del juego (vallas y pantallas en los mapas): sección «Pauta con nosotros» en el inicio.

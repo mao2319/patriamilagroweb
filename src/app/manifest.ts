@@ -1,0 +1,19 @@
+import type { MetadataRoute } from "next";
+import { SITE_NAME } from "@/lib/site";
+
+// Manifiesto web: nombre, colores e ícono cuando se agrega el sitio a la pantalla de inicio.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: SITE_NAME,
+    short_name: "Firme por la Patria",
+    description: "Juego 3D gratis en el navegador: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla y Cali.",
+    start_url: "/",
+    display: "standalone",
+    orientation: "any",
+    background_color: "#0b1f3a",
+    theme_color: "#0b1f3a",
+    lang: "es-CO",
+    categories: ["games", "entertainment"],
+    icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
+  };
+}

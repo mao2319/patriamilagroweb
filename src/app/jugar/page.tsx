@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import GameExperience from "@/components/game/GameExperience";
 import { DEFAULT_LOCALE, getDictionary } from "@/i18n/dictionaries";
@@ -6,6 +7,13 @@ import { unityBuildVersion } from "@/lib/unityBuildVersion";
 // Dónde está el build WebGL de Unity. Por defecto, en este mismo sitio
 // (public/unity), que es donde el hosting envía los encabezados que pide Unity.
 const BUILD_URL = (process.env.NEXT_PUBLIC_UNITY_BUILD_URL || "/unity").replace(/\/$/, "");
+
+export const metadata: Metadata = {
+  title: "Jugar gratis",
+  description:
+    "Juega gratis Firme por la Patria en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla y Cali.",
+  alternates: { canonical: "/jugar" },
+};
 
 export default function Jugar() {
   const t = getDictionary(DEFAULT_LOCALE);

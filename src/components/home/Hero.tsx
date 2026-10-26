@@ -51,7 +51,8 @@ export default function Hero({ t, heroUrl, lead }: { t: Dictionary; heroUrl: str
 }
 
 // Logo de texto (solo cuando no hay arte subido): «FIRME POR LA», «PATRIA»
-// grande y lo que siga (p. ej. «Game») como sello.
+// grande y lo que siga (p. ej. «Game») como sello; debajo de la franja
+// tricolor, la cinta «PATRIA MILAGRO».
 function Logo({ t }: { t: Dictionary }) {
   const { top, big, tag } = splitTitle(t.home.title);
   return (
@@ -69,6 +70,9 @@ function Logo({ t }: { t: Dictionary }) {
         <span className="w-1/2 bg-[#fcd116]" />
         <span className="w-1/4 bg-[#003893]" />
         <span className="w-1/4 bg-[#ce1126]" />
+      </span>
+      <span className="mt-3 rotate-2 rounded-2xl border-4 border-white bg-[#003893] px-5 py-1.5 text-2xl text-white shadow-[0_6px_0_rgba(20,10,50,0.55)] sm:mt-4 sm:px-7 sm:text-5xl">
+        Patria <span className="text-accent">Milagro</span>
       </span>
     </h1>
   );
