@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Lilita_One } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { DEFAULT_LOCALE, getDictionary } from "@/i18n/dictionaries";
 import { CONTACT } from "@/config/contact";
 import { KEYWORDS, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -60,7 +61,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={DEFAULT_LOCALE} className={`${geistSans.variable} ${display.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        {/* Visitas y páginas vistas (panel Analytics de Vercel). */}
+        <Analytics />
+      </body>
     </html>
   );
 }
