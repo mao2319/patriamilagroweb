@@ -1,0 +1,29 @@
+# Publica main en producción con la CLI de Vercel.
+# El build corre en Vercel, con las variables de entorno del proyecto.
+# Requiere el secreto VERCEL_TOKEN, creado por una cuenta con acceso al equipo del proyecto.
+name: Deploy a producción
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERCEL_ORG_ID: team_2iUc5e7zaFexdKHWPwlPQknI
+      VERCEL_PROJECT_ID: prj_IDUIFcm8nWLhFBpvKfkq4qTAaEBL
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        run: npx --yes vercel@62.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
