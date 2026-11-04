@@ -39,6 +39,8 @@ Ver `.env.example`. Todas son públicas (`NEXT_PUBLIC_`): **nunca** poner secret
 
 El build no se versiona aquí: se genera desde el proyecto Unity y se copia a `public/unity/Build` (ver `Docs/BUILD_WEBGL.md` en el repo del juego). Luego `npm run dev` y abrir `/jugar`.
 
+En `/admin` se editan por mapa las monedas y el tiempo, y se suben las canciones de fondo (`src/lib/music.ts`; el archivo va directo del navegador al Blob).
+
 **Publicar una build nueva:** `npm run publish:unity` (sube los archivos a Vercel Blob) y luego un nuevo deploy del portal (un push o «Redeploy» en Vercel), que la descarga al compilar.
 
 No se sirve directo desde Blob por un proxy: Vercel volvería a comprimir los archivos que Unity ya comprimió con Brotli y el navegador no podría leerlos.

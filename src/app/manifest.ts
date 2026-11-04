@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
     short_name: "Firme por la Patria",
-    description: "Juego 3D gratis en el navegador: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla y Cali.",
+    description: "Juego 3D gratis en el navegador: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
     start_url: "/",
     display: "standalone",
     orientation: "any",

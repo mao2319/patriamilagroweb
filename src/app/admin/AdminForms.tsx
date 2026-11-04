@@ -1,16 +1,20 @@
 "use client";
 
+import { upload } from "@vercel/blob/client";
 import { useActionState, useState } from "react";
 import type { HomeContent } from "@/lib/missionStore";
-import { MAX_SUSPECTS, MIN_SUSPECTS, type Mission } from "@/lib/missions";
+import { MAX_COINS, MAX_SUSPECTS, MAX_TIME_SECONDS, MIN_COINS, MIN_SUSPECTS, MIN_TIME_SECONDS, type Mission } from "@/lib/missions";
+import { MAX_TRACK_BYTES, MAX_TRACKS, MUSIC_PREFIX, MUSIC_TYPES, type MusicTrack } from "@/lib/music";
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
 import type { AdRequest } from "@/lib/adRequests";
 import { SEASON_THEMES, suggestedDates, type SeasonId, type SeasonSettings } from "@/lib/seasons";
 import { MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
 import {
+  addMusic,
   login,
   logout,
   removeAd,
+  removeMusic,
   updateAd,
   updateHome,
   updateLobbyAds,
@@ -123,6 +127,38 @@ export function MissionEditor({ mission }: { mission: Mission }) {
         <p className="text-xs text-muted">
           De {MIN_SUSPECTS} a {MAX_SUSPECTS}. El juego ajusta el contador y los textos de la misión.
         </p>
+        <label className="text-sm font-semibold" htmlFor={`coins-${mission.id}`}>
+          Monedas en el mapa
+        </label>
+        <input
+          id={`coins-${mission.id}`}
+          name="coins"
+          type="number"
+          inputMode="numeric"
+          min={MIN_COINS}
+          max={MAX_COINS}
+          defaultValue={mission.coins}
+          className={field}
+        />
+        <p className="text-xs text-muted">
+          De {MIN_COINS} a {MAX_COINS}. Por defecto, 500.
+        </p>
+        <label className="text-sm font-semibold" htmlFor={`time-${mission.id}`}>
+          Tiempo del mapa (minutos)
+        </label>
+        <input
+          id={`time-${mission.id}`}
+          name="timeMinutes"
+          type="number"
+          inputMode="numeric"
+          min={MIN_TIME_SECONDS / 60}
+          max={MAX_TIME_SECONDS / 60}
+          defaultValue={Math.round(mission.timeLimitSeconds / 60)}
+          className={field}
+        />
+        <p className="text-xs text-muted">
+          De {MIN_TIME_SECONDS / 60} a {MAX_TIME_SECONDS / 60} minutos. Por defecto, 10.
+        </p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -167,6 +203,88 @@ function FactoryArt({ label }: { label: string }) {
 const FACTORY_ART = "/brand/escena-personajes.png";
 
 /** Frases de captura (voz) y mensajes al acercarse a un delincuente, una por línea. */
+export function MusicEditor({ music }: { music: MusicTrack[] }) {
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [removeState, removeAction, removing] = useActionState<FormState, FormData>(removeMusic, {});
+  const full = music.length >= MAX_TRACKS;
+
+  async function addTrack(form: FormData) {
+    const file = form.get("song");
+    if (!(file instanceof File) || file.size === 0) return setMessage({ ok: false, text: "Elige una canción." });
+    if (!MUSIC_TYPES.includes(file.type)) return setMessage({ ok: false, text: "La canción debe ser MP3, OGG o WAV." });
+    if (file.size > MAX_TRACK_BYTES) return setMessage({ ok: false, text: "La canción pesa más de 20 MB." });
+    setUploading(true);
+    setMessage(null);
+    try {
+      const blob = await upload(`${MUSIC_PREFIX}${file.name}`, file, { access: "public", handleUploadUrl: "/api/admin/music-upload" });
+      const name = String(form.get("name") ?? "").trim() || file.name.replace(/\.[^.]+$/, "");
+      const result = await addMusic(name, blob.url);
+      setMessage({ ok: Boolean(result.ok), text: result.message ?? "" });
+    } catch {
+      setMessage({ ok: false, text: "No se pudo subir la canción. Revisa tu sesión y vuelve a intentar." });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 sm:p-6" aria-labelledby="musica-titulo">
+      <div className="flex flex-col gap-1">
+        <h2 id="musica-titulo" className="text-xl font-bold">
+          Música de los mapas
+        </h2>
+        <p className="text-sm text-muted">
+          Las canciones suenan al azar en todos los mapas, junto con las que ya trae el juego (máx. {MAX_TRACKS}; MP3, OGG o WAV de hasta 20 MB).
+        </p>
+      </div>
+      {music.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {music.map((track) => (
+            <li key={track.url} className="flex flex-wrap items-center gap-3 rounded-2xl bg-background p-3">
+              <span className="min-w-40 flex-1 font-semibold">{track.name}</span>
+              <audio controls preload="none" src={track.url} className="max-w-full" />
+              <form action={removeAction}>
+                <input type="hidden" name="url" value={track.url} />
+                <button type="submit" disabled={removing} className="text-sm font-semibold text-danger underline disabled:opacity-60">
+                  Eliminar
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      {removeState.message && (
+        <p role="status" className={removeState.ok ? "text-accent" : "text-danger"}>
+          {removeState.message}
+        </p>
+      )}
+      <form action={addTrack} className="grid gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <label className="text-sm font-semibold" htmlFor="musica-nombre">
+            Nombre (opcional)
+          </label>
+          <input id="musica-nombre" name="name" maxLength={80} className={field} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-sm font-semibold" htmlFor="musica-archivo">
+            Canción
+          </label>
+          <input id="musica-archivo" name="song" type="file" accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav" className="text-sm" />
+        </div>
+        <button type="submit" disabled={uploading || full} className={`${button} justify-self-start`}>
+          {uploading ? "Subiendo…" : "Agregar canción"}
+        </button>
+      </form>
+      {message && (
+        <p role="status" className={message.ok ? "text-accent" : "text-danger"}>
+          {message.text}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function PhrasesEditor({ phrases }: { phrases: GamePhrases }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updatePhrases, {});
   const area = "min-h-40 w-full rounded-2xl border border-white/15 bg-background p-3 text-sm";

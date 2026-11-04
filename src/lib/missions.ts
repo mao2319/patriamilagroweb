@@ -22,6 +22,10 @@ export interface Mission {
   photoUrl: string | null;
   /** Cuántos delincuentes hay que capturar en el mapa (se cambia en /admin). */
   suspects: number;
+  /** Monedas repartidas en el mapa (se cambia en /admin). */
+  coins: number;
+  /** Tiempo del mapa en segundos (en /admin se edita en minutos). */
+  timeLimitSeconds: number;
 }
 
 /** Delincuentes por mapa: de 1 a 8 (el juego trae 8 listos en cada mapa). */
@@ -29,10 +33,20 @@ export const MIN_SUSPECTS = 1;
 export const MAX_SUSPECTS = 8;
 export const DEFAULT_SUSPECTS = 5;
 
+/** Monedas por mapa: el juego admite hasta 3000. */
+export const MIN_COINS = 1;
+export const MAX_COINS = 3000;
+export const DEFAULT_COINS = 500;
+
+/** Tiempo por mapa: de 1 a 60 minutos (10 por defecto). */
+export const MIN_TIME_SECONDS = 60;
+export const MAX_TIME_SECONDS = 3600;
+export const DEFAULT_TIME_SECONDS = 600;
+
 /** Campos que se pueden cambiar desde /admin. */
 export const EDITABLE_FIELDS = ["title", "titleEn", "mission", "missionEn", "description", "descriptionEn", "status"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
-export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects">>;
+export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects" | "coins" | "timeLimitSeconds">>;
 
 export const DEFAULT_MISSIONS: Mission[] = [
   {
@@ -49,6 +63,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Among the cathedral, the stone buildings and the pigeons, follow the clues and watch out for traps.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "medellin",
@@ -64,6 +80,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Uphill streets, rooftops and shortcuts all over the hill.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "barranquilla",
@@ -79,6 +97,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Magdalena River, the breeze and lots of people: don't let anyone slip away.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "cali",
@@ -94,11 +114,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Trails, viewpoints and all of Cali at your feet.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "cucuta",
-    levelId: null,
-    status: "soon",
+    levelId: "cucuta_puente_malecon",
+    status: "playable",
     order: 5,
     city: "Cúcuta",
     title: "Misión Cúcuta: Puente y Malecón",
@@ -109,11 +131,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Heat, a busy market, the historic temple and crowded streets.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "ibague",
-    levelId: null,
-    status: "soon",
+    levelId: "ibague_ciudad_musical",
+    status: "playable",
     order: 6,
     city: "Ibagué",
     title: "Misión Ibagué: Ciudad Musical",
@@ -124,11 +148,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Parks, guitars and green mountains around the square.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "pereira",
-    levelId: null,
-    status: "soon",
+    levelId: "pereira_bolivar_desnudo",
+    status: "playable",
     order: 7,
     city: "Pereira",
     title: "Misión Pereira: Bolívar Desnudo",
@@ -139,11 +165,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Coffee Region: hills, viewpoints and the smell of coffee.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "san_andres",
-    levelId: null,
-    status: "soon",
+    levelId: "san_andres_siete_colores",
+    status: "playable",
     order: 8,
     city: "San Andrés",
     title: "Misión San Andrés: Mar de Siete Colores",
@@ -154,11 +182,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Palm trees, white sand and the bluest sea in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "cartagena",
-    levelId: null,
-    status: "soon",
+    levelId: "cartagena_ciudad_amurallada",
+    status: "playable",
     order: 9,
     city: "Cartagena",
     title: "Misión Cartagena: Ciudad Amurallada",
@@ -169,11 +199,13 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Colorful streets, horse carriages and the Clock Tower.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
   {
     id: "santa_marta",
-    levelId: null,
-    status: "soon",
+    levelId: "santa_marta_bahia_sierra",
+    status: "playable",
     order: 10,
     city: "Santa Marta",
     title: "Misión Santa Marta: Bahía y Sierra",
@@ -184,10 +216,17 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Sea, mountains and the oldest city in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: DEFAULT_COINS,
+    timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
 ];
 
 const MAX_TEXT = 400;
+
+function wholeNumber(value: unknown): number | null {
+  const number = typeof value === "string" && value.trim() ? Number(value) : value;
+  return typeof number === "number" && Number.isInteger(number) ? number : null;
+}
 
 /** Limpia lo que llega de /admin: solo campos conocidos, texto recortado y estado válido. */
 export function sanitizeOverride(input: Record<string, unknown>): MissionOverride {
@@ -205,6 +244,10 @@ export function sanitizeOverride(input: Record<string, unknown>): MissionOverrid
   if (typeof input.photoUrl === "string" && /^https:\/\//.test(input.photoUrl)) clean.photoUrl = input.photoUrl;
   const suspects = typeof input.suspects === "string" ? Number(input.suspects) : input.suspects;
   if (typeof suspects === "number" && Number.isInteger(suspects) && suspects >= MIN_SUSPECTS && suspects <= MAX_SUSPECTS) clean.suspects = suspects;
+  const coins = wholeNumber(input.coins);
+  if (coins !== null && coins >= MIN_COINS && coins <= MAX_COINS) clean.coins = coins;
+  const time = wholeNumber(input.timeLimitSeconds);
+  if (time !== null && time >= MIN_TIME_SECONDS && time <= MAX_TIME_SECONDS) clean.timeLimitSeconds = time;
   return clean;
 }
 

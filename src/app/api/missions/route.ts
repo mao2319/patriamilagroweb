@@ -5,9 +5,9 @@ import { getGameContent } from "@/lib/missionStore";
 // frases de /admin (captura y al acercarse). Respuesta corta en caché para no
 // consultar el Blob en cada visita.
 export async function GET() {
-  const { missions, splashUrl, season, phrases } = await getGameContent();
+  const { missions, splashUrl, season, phrases, music } = await getGameContent();
   return Response.json(
-    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach },
+    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach, music },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=300" } },
   );
 }

@@ -11,7 +11,7 @@ const BUILD_URL = (process.env.NEXT_PUBLIC_UNITY_BUILD_URL || "/unity").replace(
 export const metadata: Metadata = {
   title: "Jugar gratis",
   description:
-    "Juega gratis Firme por la Patria en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla y Cali.",
+    "Juega gratis Firme por la Patria en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
   alternates: { canonical: "/jugar" },
 };
 

@@ -5,7 +5,7 @@ import { canSaveMissions, getGameContent } from "@/lib/missionStore";
 import { listAdRequests } from "@/lib/adRequests";
 import { todayInColombia } from "@/lib/seasons";
 import StatsPanel from "./StatsPanel";
-import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
+import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, MusicEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
 
 export const metadata: Metadata = {
   title: "Administración · Firme por la Patria",
@@ -35,7 +35,7 @@ async function AdminContent() {
   }
   if (!(await isAdmin())) return <LoginForm />;
 
-  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
+  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds, music }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -54,6 +54,7 @@ async function AdminContent() {
       <SeasonEditor seasons={seasons} active={season} />
       <AdsEditor ads={ads} missions={missions} requests={requests} today={todayInColombia()} lobbyAds={lobbyAds} />
       <PhrasesEditor phrases={phrases} />
+      <MusicEditor music={music} />
       <h2 className="mt-2 text-xl font-bold">Misiones</h2>
       <div className="flex flex-col gap-6">
         {missions.map((mission) => (

@@ -3,12 +3,15 @@
 import { refresh } from "next/cache";
 import { credentialsMatch, endSession, isAdmin, startSession } from "@/lib/adminSession";
 import { MAX_AD_SPACES, newAdId, sanitizeAd } from "@/lib/ads";
+import { cleanTrackName } from "@/lib/music";
 import {
+  addMusicTrack,
   canSaveMissions,
   clearSplash,
   deleteAd,
   getMissions,
   photoProblem,
+  removeMusicTrack,
   replacePhoto,
   saveAd,
   saveHome,
@@ -51,6 +54,9 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
   const fields: Record<string, unknown> = {};
   for (const field of EDITABLE_FIELDS) fields[field] = form.get(field);
   fields.suspects = form.get("suspects");
+  fields.coins = form.get("coins");
+  const minutes = Number(form.get("timeMinutes"));
+  if (Number.isInteger(minutes)) fields.timeLimitSeconds = minutes * 60;
   const change = sanitizeOverride(fields);
 
   const photo = form.get("photo");
@@ -65,6 +71,23 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
     ok: true,
     message: "Guardado. El juego lo muestra en menos de un minuto.",
   };
+}
+
+export async function addMusic(name: string, url: string): Promise<FormState> {
+  if (!(await isAdmin())) return { message: "Tu sesión terminó. Vuelve a entrar." };
+  if (!canSaveMissions()) return { message: "Falta BLOB_READ_WRITE_TOKEN: no se puede guardar." };
+  const added = await addMusicTrack({ name: cleanTrackName(name) || "Canción", url });
+  if (!added) return { message: "No se pudo agregar: la lista está llena o el archivo no es válido." };
+  refresh();
+  return { ok: true, message: "Canción agregada. El juego la usa al abrirse (en menos de un minuto)." };
+}
+
+export async function removeMusic(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return { message: "Tu sesión terminó. Vuelve a entrar." };
+  if (!canSaveMissions()) return { message: "Falta BLOB_READ_WRITE_TOKEN: no se puede guardar." };
+  await removeMusicTrack(String(form.get("url") ?? ""));
+  refresh();
+  return { ok: true, message: "Canción eliminada." };
 }
 
 export async function updateLobbyAds(_: FormState, form: FormData): Promise<FormState> {
