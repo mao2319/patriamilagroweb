@@ -4,11 +4,13 @@ import { refresh } from "next/cache";
 import { credentialsMatch, endSession, isAdmin, startSession } from "@/lib/adminSession";
 import { MAX_AD_SPACES, newAdId, sanitizeAd } from "@/lib/ads";
 import {
+  addMusicTrack,
   canSaveMissions,
   clearSplash,
   deleteAd,
   getMissions,
   photoProblem,
+  removeMusicTrack,
   replacePhoto,
   saveAd,
   saveHome,
@@ -20,6 +22,7 @@ import {
 } from "@/lib/missionStore";
 import { EDITABLE_FIELDS, sanitizeOverride } from "@/lib/missions";
 import { MAX_PHRASES, phraseLines } from "@/lib/phrases";
+import { MAX_TRACKS, musicProblem } from "@/lib/music";
 import { SEASON_IDS, type SeasonSettings } from "@/lib/seasons";
 
 export interface FormState {
@@ -51,6 +54,11 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
   const fields: Record<string, unknown> = {};
   for (const field of EDITABLE_FIELDS) fields[field] = form.get(field);
   fields.suspects = form.get("suspects");
+  fields.coins = form.get("coins");
+  // El tiempo se escribe en minutos; vacío o 0 = el de fábrica del juego.
+  const minutes = String(form.get("minutes") ?? "").trim();
+  if (minutes === "" || minutes === "0") fields.timeLimitSeconds = 0;
+  else if (/^\d+$/.test(minutes)) fields.timeLimitSeconds = Number(minutes) * 60;
   const change = sanitizeOverride(fields);
 
   const photo = form.get("photo");
@@ -203,4 +211,22 @@ export async function removeAd(_: FormState, form: FormData): Promise<FormState>
   await deleteAd(String(form.get("id") ?? ""));
   refresh();
   return { ok: true, message: "Pauta eliminada." };
+}
+
+export async function uploadMusic(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return { message: "Tu sesión terminó. Vuelve a entrar." };
+  if (!canSaveMissions()) return { message: "Falta BLOB_READ_WRITE_TOKEN: no se puede guardar." };
+  const file = form.get("track");
+  if (!(file instanceof File) || file.size === 0) return { message: "Elige una canción." };
+  const problem = musicProblem(file);
+  if (problem) return { message: problem };
+  if (!(await addMusicTrack(String(form.get("name") ?? ""), file))) return { message: `Ya hay ${MAX_TRACKS} canciones: quita una antes de subir otra.` };
+  refresh();
+  return { ok: true, message: "Canción agregada. El juego la toma al abrirse." };
+}
+
+export async function deleteMusic(form: FormData): Promise<void> {
+  if (!(await isAdmin()) || !canSaveMissions()) return;
+  await removeMusicTrack(String(form.get("url") ?? ""));
+  refresh();
 }

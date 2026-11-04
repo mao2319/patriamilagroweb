@@ -5,7 +5,7 @@ import { canSaveMissions, getGameContent } from "@/lib/missionStore";
 import { listAdRequests } from "@/lib/adRequests";
 import { todayInColombia } from "@/lib/seasons";
 import StatsPanel from "./StatsPanel";
-import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
+import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, MusicEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
 
 export const metadata: Metadata = {
   title: "Administración · Firme por la Patria",
@@ -35,13 +35,13 @@ async function AdminContent() {
   }
   if (!(await isAdmin())) return <LoginForm />;
 
-  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
+  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds, music }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">
-          Cambia la portada del home, la imagen del splash, los temas de temporada, las pautas publicitarias, las voces y mensajes de los delincuentes y la
-          foto, el título, la misión y la descripción de cada mapa. El juego toma los cambios al abrirse.
+          Cambia la portada del home, la imagen del splash, los temas de temporada, las pautas publicitarias, las voces y mensajes de los delincuentes, la
+          música y, de cada mapa, la foto, los textos, si es jugable, los delincuentes, las monedas y el tiempo. El juego toma los cambios al abrirse.
         </p>
         <LogoutButton />
       </div>
@@ -54,6 +54,7 @@ async function AdminContent() {
       <SeasonEditor seasons={seasons} active={season} />
       <AdsEditor ads={ads} missions={missions} requests={requests} today={todayInColombia()} lobbyAds={lobbyAds} />
       <PhrasesEditor phrases={phrases} />
+      <MusicEditor music={music} />
       <h2 className="mt-2 text-xl font-bold">Misiones</h2>
       <div className="flex flex-col gap-6">
         {missions.map((mission) => (

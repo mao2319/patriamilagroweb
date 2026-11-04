@@ -22,6 +22,10 @@ export interface Mission {
   photoUrl: string | null;
   /** Cuántos delincuentes hay que capturar en el mapa (se cambia en /admin). */
   suspects: number;
+  /** Monedas repartidas por el mapa (0: las de fábrica del juego, 500). */
+  coins: number;
+  /** Tiempo del mapa en segundos (0: el de fábrica del juego, 10 minutos). */
+  timeLimitSeconds: number;
 }
 
 /** Delincuentes por mapa: de 1 a 8 (el juego trae 8 listos en cada mapa). */
@@ -29,10 +33,18 @@ export const MIN_SUSPECTS = 1;
 export const MAX_SUSPECTS = 8;
 export const DEFAULT_SUSPECTS = 5;
 
+/** Monedas por mapa: el juego reparte 500 si /admin no dice otra cosa (máx. 3000). */
+export const DEFAULT_COINS = 500;
+export const MAX_COINS = 3000;
+/** Tiempo por mapa en minutos: 10 por defecto, de 1 a 60 (el juego lo recibe en segundos). */
+export const DEFAULT_MINUTES = 10;
+export const MIN_MINUTES = 1;
+export const MAX_MINUTES = 60;
+
 /** Campos que se pueden cambiar desde /admin. */
 export const EDITABLE_FIELDS = ["title", "titleEn", "mission", "missionEn", "description", "descriptionEn", "status"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
-export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects">>;
+export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects" | "coins" | "timeLimitSeconds">>;
 
 export const DEFAULT_MISSIONS: Mission[] = [
   {
@@ -49,6 +61,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Among the cathedral, the stone buildings and the pigeons, follow the clues and watch out for traps.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "medellin",
@@ -64,6 +78,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Uphill streets, rooftops and shortcuts all over the hill.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "barranquilla",
@@ -79,6 +95,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Magdalena River, the breeze and lots of people: don't let anyone slip away.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "cali",
@@ -94,10 +112,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Trails, viewpoints and all of Cali at your feet.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "cucuta",
-    levelId: null,
+    levelId: "cucuta_puente_malecon",
     status: "soon",
     order: 5,
     city: "Cúcuta",
@@ -109,10 +129,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Heat, a busy market, the historic temple and crowded streets.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "ibague",
-    levelId: null,
+    levelId: "ibague_ciudad_musical",
     status: "soon",
     order: 6,
     city: "Ibagué",
@@ -124,10 +146,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Parks, guitars and green mountains around the square.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "pereira",
-    levelId: null,
+    levelId: "pereira_bolivar_desnudo",
     status: "soon",
     order: 7,
     city: "Pereira",
@@ -139,10 +163,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Coffee Region: hills, viewpoints and the smell of coffee.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "san_andres",
-    levelId: null,
+    levelId: "san_andres_siete_colores",
     status: "soon",
     order: 8,
     city: "San Andrés",
@@ -154,10 +180,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Palm trees, white sand and the bluest sea in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "cartagena",
-    levelId: null,
+    levelId: "cartagena_ciudad_amurallada",
     status: "soon",
     order: 9,
     city: "Cartagena",
@@ -169,10 +197,12 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Colorful streets, horse carriages and the Clock Tower.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
   {
     id: "santa_marta",
-    levelId: null,
+    levelId: "santa_marta_bahia_sierra",
     status: "soon",
     order: 10,
     city: "Santa Marta",
@@ -184,6 +214,8 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Sea, mountains and the oldest city in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coins: 0,
+    timeLimitSeconds: 0,
   },
 ];
 
@@ -205,6 +237,11 @@ export function sanitizeOverride(input: Record<string, unknown>): MissionOverrid
   if (typeof input.photoUrl === "string" && /^https:\/\//.test(input.photoUrl)) clean.photoUrl = input.photoUrl;
   const suspects = typeof input.suspects === "string" ? Number(input.suspects) : input.suspects;
   if (typeof suspects === "number" && Number.isInteger(suspects) && suspects >= MIN_SUSPECTS && suspects <= MAX_SUSPECTS) clean.suspects = suspects;
+  // 0 vuelve al valor de fábrica del juego.
+  const coins = typeof input.coins === "string" && input.coins.trim() !== "" ? Number(input.coins) : input.coins;
+  if (typeof coins === "number" && Number.isInteger(coins) && coins >= 0 && coins <= MAX_COINS) clean.coins = coins;
+  const seconds = typeof input.timeLimitSeconds === "string" && input.timeLimitSeconds.trim() !== "" ? Number(input.timeLimitSeconds) : input.timeLimitSeconds;
+  if (typeof seconds === "number" && Number.isInteger(seconds) && (seconds === 0 || (seconds >= MIN_MINUTES * 60 && seconds <= MAX_MINUTES * 60))) clean.timeLimitSeconds = seconds;
   return clean;
 }
 

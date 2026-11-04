@@ -2,12 +2,14 @@
 
 import { useActionState, useState } from "react";
 import type { HomeContent } from "@/lib/missionStore";
-import { MAX_SUSPECTS, MIN_SUSPECTS, type Mission } from "@/lib/missions";
+import { DEFAULT_COINS, DEFAULT_MINUTES, MAX_COINS, MAX_MINUTES, MAX_SUSPECTS, MIN_MINUTES, MIN_SUSPECTS, type Mission } from "@/lib/missions";
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
 import type { AdRequest } from "@/lib/adRequests";
 import { SEASON_THEMES, suggestedDates, type SeasonId, type SeasonSettings } from "@/lib/seasons";
 import { MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
+import { MAX_TRACK_NAME, MAX_TRACKS, type MusicTrack } from "@/lib/music";
 import {
+  deleteMusic,
   login,
   logout,
   removeAd,
@@ -18,6 +20,7 @@ import {
   updatePhrases,
   updateSeasons,
   updateSplash,
+  uploadMusic,
   type FormState,
 } from "./actions";
 
@@ -107,6 +110,9 @@ export function MissionEditor({ mission }: { mission: Mission }) {
           <option value="soon">Próximamente</option>
         </select>
         {!mission.levelId && <p className="text-xs text-muted">Este mapa aún no tiene nivel en el juego: queda en «Próximamente».</p>}
+        {mission.levelId && (
+          <p className="text-xs text-muted">«Jugable» lo abre en el lobby si la build publicada ya trae este mapa; si no, el juego lo sigue mostrando como «Próximamente».</p>
+        )}
         <label className="text-sm font-semibold" htmlFor={`suspects-${mission.id}`}>
           Delincuentes a capturar
         </label>
@@ -122,6 +128,40 @@ export function MissionEditor({ mission }: { mission: Mission }) {
         />
         <p className="text-xs text-muted">
           De {MIN_SUSPECTS} a {MAX_SUSPECTS}. El juego ajusta el contador y los textos de la misión.
+        </p>
+        <label className="text-sm font-semibold" htmlFor={`coins-${mission.id}`}>
+          Monedas en el mapa
+        </label>
+        <input
+          id={`coins-${mission.id}`}
+          name="coins"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={MAX_COINS}
+          defaultValue={mission.coins || ""}
+          placeholder={String(DEFAULT_COINS)}
+          className={field}
+        />
+        <p className="text-xs text-muted">
+          De 1 a {MAX_COINS}. Vacío o 0: {DEFAULT_COINS}, las de fábrica.
+        </p>
+        <label className="text-sm font-semibold" htmlFor={`minutes-${mission.id}`}>
+          Tiempo del mapa (minutos)
+        </label>
+        <input
+          id={`minutes-${mission.id}`}
+          name="minutes"
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={MAX_MINUTES}
+          defaultValue={mission.timeLimitSeconds ? Math.round(mission.timeLimitSeconds / 60) : ""}
+          placeholder={String(DEFAULT_MINUTES)}
+          className={field}
+        />
+        <p className="text-xs text-muted">
+          De {MIN_MINUTES} a {MAX_MINUTES}. Vacío o 0: {DEFAULT_MINUTES} minutos, los de fábrica.
         </p>
       </div>
 
@@ -702,5 +742,65 @@ function DeleteAd({ id }: { id: string }) {
       )}
       {state.message && <span className="text-sm">{state.message}</span>}
     </form>
+  );
+}
+
+export function MusicEditor({ music }: { music: MusicTrack[] }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(uploadMusic, {});
+  const full = music.length >= MAX_TRACKS;
+
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 sm:p-6" aria-labelledby="musica-titulo">
+      <div className="flex flex-col gap-1">
+        <h2 id="musica-titulo" className="text-xl font-bold">
+          Música de los mapas
+        </h2>
+        <p className="text-sm text-muted">
+          Canciones de fondo (MP3, OGG o WAV, máx. 4 MB cada una y {MAX_TRACKS} en total). Suenan al azar en todos los mapas, junto a la música propia de
+          cada ciudad. El juego las toma al abrirse.
+        </p>
+      </div>
+      {music.length === 0 ? (
+        <p className="text-sm text-muted">Todavía no hay canciones: el juego usa solo su música.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {music.map((track) => (
+            <li key={track.url} className="flex flex-wrap items-center gap-3 rounded-2xl bg-background p-3">
+              <span className="min-w-40 flex-1 font-semibold">{track.name}</span>
+              <audio controls preload="none" src={track.url} className="h-9 max-w-full" />
+              <form action={deleteMusic}>
+                <input type="hidden" name="url" value={track.url} />
+                <button type="submit" className="text-sm text-danger underline underline-offset-4">
+                  Quitar
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form action={action} className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="flex flex-1 flex-col gap-1">
+          <label className="text-sm font-semibold" htmlFor="musica-nombre">
+            Nombre (opcional)
+          </label>
+          <input id="musica-nombre" name="name" maxLength={MAX_TRACK_NAME} placeholder="Cumbia de la plaza" className={field} />
+        </div>
+        <div className="flex flex-1 flex-col gap-1">
+          <label className="text-sm font-semibold" htmlFor="musica-archivo">
+            Canción
+          </label>
+          <input id="musica-archivo" name="track" type="file" accept="audio/mpeg,audio/ogg,audio/wav,.mp3,.ogg,.wav" required disabled={full} className="text-sm" />
+        </div>
+        <button type="submit" disabled={pending || full} className={button}>
+          {pending ? "Subiendo…" : "Agregar canción"}
+        </button>
+      </form>
+      {full && <p className="text-sm text-muted">Ya hay {MAX_TRACKS} canciones: quita una para subir otra.</p>}
+      {state.message && (
+        <p role="status" className={state.ok ? "text-accent" : "text-danger"}>
+          {state.message}
+        </p>
+      )}
+    </section>
   );
 }

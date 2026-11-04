@@ -4,6 +4,7 @@ import { mergeMissions, type Mission, type MissionOverride } from "@/lib/mission
 import { activeSeason, sanitizeSeasons, type SeasonId, type SeasonSettings } from "@/lib/seasons";
 import { sanitizeAds, type Ad } from "@/lib/ads";
 import { emptyPhrases, sanitizePhrases, type GamePhrases } from "@/lib/phrases";
+import { MAX_TRACKS, MUSIC_TYPES, sanitizeMusic, trackName, type MusicTrack } from "@/lib/music";
 
 // Guardado de lo que se edita en /admin (misiones, imagen del splash y portada
 // del home), en
@@ -32,6 +33,8 @@ interface StoredData {
   phrases: GamePhrases;
   /** Se ven las vallas de pauta del lobby (se apagan desde /admin). */
   lobbyAds: boolean;
+  /** Canciones de fondo subidas en /admin (suenan al azar en todos los mapas). */
+  music: MusicTrack[];
 }
 
 export interface GameContent {
@@ -44,6 +47,7 @@ export interface GameContent {
   ads: Ad[];
   phrases: GamePhrases;
   lobbyAds: boolean;
+  music: MusicTrack[];
 }
 
 const emptyHome = (): HomeContent => ({ heroUrl: null, lead: "", leadEn: "" });
@@ -54,7 +58,7 @@ export const canSaveMissions = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const isBlobUrl = (value: unknown): value is string => typeof value === "string" && /^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(value);
 
 async function readData(): Promise<StoredData> {
-  const empty: StoredData = { missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
+  const empty: StoredData = { missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true, music: [] };
   // Siempre la versión actual (lo último que se guardó en /admin). Va antes de
   // todo: sin el Blob configurado la página tampoco se arma en el build (usa la fecha de hoy).
   await connection();
@@ -77,6 +81,7 @@ async function readData(): Promise<StoredData> {
       ads: sanitizeAds(record.ads),
       phrases: sanitizePhrases(record.phrases),
       lobbyAds: record.lobbyAds !== false,
+      music: sanitizeMusic(record.music),
     };
   } catch {
     // Aún no se ha editado nada (o el Blob no responde): valores por defecto.
@@ -96,7 +101,7 @@ async function writeData(data: StoredData) {
 
 export async function getGameContent(): Promise<GameContent> {
   const data = await readData();
-  return { missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases, lobbyAds: data.lobbyAds };
+  return { missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases, lobbyAds: data.lobbyAds, music: data.music };
 }
 
 /** Enciende o apaga las vallas de pauta del lobby. */
@@ -118,6 +123,30 @@ export async function saveSeasons(seasons: SeasonSettings): Promise<void> {
   const data = await readData();
   data.seasons = sanitizeSeasons(seasons);
   await writeData(data);
+}
+
+/** Sube una canción de fondo y la agrega a la lista (máx. MAX_TRACKS). */
+export async function addMusicTrack(name: string, file: File): Promise<boolean> {
+  const data = await readData();
+  if (data.music.length >= MAX_TRACKS) return false;
+  const blob = await put(`musica/cancion-${Date.now()}.${MUSIC_TYPES[file.type]}`, file, {
+    access: "public",
+    contentType: file.type,
+    addRandomSuffix: true,
+  });
+  data.music = [...data.music, { name: trackName(name, file.name), url: blob.url }];
+  await writeData(data);
+  return true;
+}
+
+/** Quita una canción de la lista y borra el archivo. */
+export async function removeMusicTrack(url: string): Promise<void> {
+  const data = await readData();
+  const track = data.music.find((item) => item.url === url);
+  if (!track) return;
+  data.music = data.music.filter((item) => item.url !== url);
+  await writeData(data);
+  await del(track.url).catch(() => undefined);
 }
 
 export async function getMissions(): Promise<Mission[]> {
