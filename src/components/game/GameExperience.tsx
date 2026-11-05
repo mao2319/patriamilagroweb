@@ -32,7 +32,7 @@ export default function GameExperience({ t, buildUrl, buildVersion }: { t: Dicti
               {t.result.title}
             </h2>
             <p className="text-sm text-muted">
-              {t.result.score}: <strong className="text-foreground">{completed.score.toLocaleString("es-CO")}</strong> · {t.result.time}:{" "}
+              {t.result.score}: <strong className="text-foreground">{completed.score.toLocaleString(t.locale === "en" ? "en-US" : "es-CO")}</strong> · {t.result.time}:{" "}
               <strong className="text-foreground">{formatDuration(completed.timeSeconds)}</strong> · {t.result.objectives}:{" "}
               <strong className="text-foreground">
                 {completed.objectivesDone}/{completed.objectivesTotal}

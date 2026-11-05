@@ -7,9 +7,21 @@ export const DEFAULT_LOCALE: Locale = "es";
 export const LOCALES: Locale[] = ["es", "en"];
 
 const es = {
+  locale: "es" as Locale,
+  // Rutas de cada idioma: el español vive en la raíz y el inglés bajo /en.
+  routes: { home: "/", play: "/jugar" },
+  language: {
+    label: "Idioma",
+    es: "Español",
+    en: "English",
+  },
   meta: {
     title: "Firme por la Patria Game — Demo web",
     description: "Elige tu mapa y tu misión, persigue y captura a los sospechosos en una aventura por una Colombia ficticia. Juega gratis en tu navegador.",
+    shareImageAlt: "Personajes de Firme por la Patria Game: policías, presidente y sospechosos",
+    playTitle: "Jugar gratis",
+    playDescription:
+      "Juega gratis Firme por la Patria en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
   },
   home: {
     title: "Firme por la Patria Game",
@@ -58,6 +70,21 @@ const es = {
         sending: "Preparando…",
         done: "¡Listo! Abre WhatsApp y envía el mensaje: ya lleva tu empresa, tu ciudad y tu logo.",
         openWhatsapp: "Abrir WhatsApp",
+        errors: {
+          failed: "No se pudo enviar.",
+          company: "Escribe el nombre de la empresa.",
+          city: "Escribe la ciudad.",
+          logo: "El logo debe ser JPG, PNG o WebP de máximo 1 MB.",
+          tooMany: "Ya recibimos varias solicitudes desde aquí. Escríbenos directo por WhatsApp.",
+        },
+        // El mensaje que llega por WhatsApp con la solicitud.
+        request: {
+          intro: "¡Hola, Mauricio! Quiero pautar con {studio} en Firme por la Patria Game y recibir un presupuesto.",
+          company: "Empresa",
+          city: "Ciudad",
+          logo: "Logo",
+          logoLater: "te lo envío por este chat.",
+        },
       },
     },
   },
@@ -103,9 +130,20 @@ const es = {
 export type Dictionary = typeof es;
 
 const en: Dictionary = {
+  locale: "en",
+  routes: { home: "/en", play: "/en/play" },
+  language: {
+    label: "Language",
+    es: "Español",
+    en: "English",
+  },
   meta: {
     title: "Firme por la Patria Game — Web demo",
     description: "Pick your map and mission, chase and catch the suspects in an adventure through a fictional Colombia. Play free in your browser.",
+    shareImageAlt: "Characters of Firme por la Patria Game: police officers, the president and suspects",
+    playTitle: "Play free",
+    playDescription:
+      "Play Firme por la Patria free in your browser, on desktop or mobile: chase and catch the suspects in Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta.",
   },
   home: {
     title: "Firme por la Patria Game",
@@ -154,6 +192,20 @@ const en: Dictionary = {
         sending: "Preparing…",
         done: "Done! Open WhatsApp and send the message: it already has your company, city and logo.",
         openWhatsapp: "Open WhatsApp",
+        errors: {
+          failed: "It couldn't be sent.",
+          company: "Enter the company name.",
+          city: "Enter the city.",
+          logo: "The logo must be a JPG, PNG or WebP of up to 1 MB.",
+          tooMany: "We've already received several requests from here. Write to us directly on WhatsApp.",
+        },
+        request: {
+          intro: "Hi Mauricio! I want to advertise with {studio} in Firme por la Patria Game and get a quote.",
+          company: "Company",
+          city: "City",
+          logo: "Logo",
+          logoLater: "I'll send it in this chat.",
+        },
       },
     },
   },
@@ -197,6 +249,11 @@ const en: Dictionary = {
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { es, en };
+
+export const isLocale = (value: unknown): value is Locale => (LOCALES as unknown[]).includes(value);
+
+/** Cookie con el idioma que la persona eligió en el selector (manda sobre el del navegador). */
+export const LOCALE_COOKIE = "lang";
 
 export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale] ?? DICTIONARIES[DEFAULT_LOCALE];

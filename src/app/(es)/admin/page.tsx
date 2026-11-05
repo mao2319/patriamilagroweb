@@ -8,7 +8,7 @@ import StatsPanel from "./StatsPanel";
 import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, MusicEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
 
 export const metadata: Metadata = {
-  title: "Administración · Firme por la Patria",
+  title: "Administración",
   robots: { index: false, follow: false },
 };
 

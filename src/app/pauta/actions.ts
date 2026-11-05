@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { saveAdRequest, requestLogoProblem } from "@/lib/adRequests";
 import { CONTACT } from "@/config/contact";
+import { getDictionary, isLocale, DEFAULT_LOCALE } from "@/i18n/dictionaries";
 
 export interface AdRequestState {
   ok?: boolean;
@@ -26,26 +27,31 @@ function tooMany(key: string): boolean {
 
 /** Solicitud de pauta del home: guarda empresa, ciudad y logo, y arma el mensaje de WhatsApp. */
 export async function requestAd(_: AdRequestState, form: FormData): Promise<AdRequestState> {
+  // Los mensajes salen en el idioma de la página desde la que se envió.
+  const lang = form.get("lang");
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const t = getDictionary(locale).home.ads.form;
   // Campo trampa: las personas no lo ven ni lo llenan.
-  if (String(form.get("sitio") ?? "")) return { message: "No se pudo enviar." };
+  if (String(form.get("sitio") ?? "")) return { message: t.errors.failed };
   const company = String(form.get("company") ?? "")
     .trim()
     .slice(0, 80);
   const city = String(form.get("city") ?? "")
     .trim()
     .slice(0, 60);
-  if (company.length < 2) return { message: "Escribe el nombre de la empresa." };
-  if (city.length < 2) return { message: "Escribe la ciudad." };
+  if (company.length < 2) return { message: t.errors.company };
+  if (city.length < 2) return { message: t.errors.city };
   const logo = form.get("logo");
   const file = logo instanceof File && logo.size > 0 ? logo : null;
   if (file) {
     const problem = requestLogoProblem(file);
-    if (problem) return { message: problem };
+    // El detalle de la validación está en español; en inglés, el aviso general.
+    if (problem) return { message: locale === "es" ? problem : t.errors.logo };
   }
   const from = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   if (tooMany(from))
     return {
-      message: "Ya recibimos varias solicitudes desde aquí. Escríbenos directo por WhatsApp.",
+      message: t.errors.tooMany,
     };
 
   let logoUrl: string | null = null;
@@ -56,14 +62,14 @@ export async function requestAd(_: AdRequestState, form: FormData): Promise<AdRe
     console.error("[pauta]", error);
   }
   const lines = [
-    `¡Hola, Mauricio! Quiero pautar con ${CONTACT.company} en Firme por la Patria Game y recibir un presupuesto.`,
-    `Empresa: ${company}`,
-    `Ciudad: ${city}`,
-    logoUrl ? `Logo: ${logoUrl}` : "Logo: te lo envío por este chat.",
+    t.request.intro.replace("{studio}", CONTACT.company),
+    `${t.request.company}: ${company}`,
+    `${t.request.city}: ${city}`,
+    `${t.request.logo}: ${logoUrl ?? t.request.logoLater}`,
   ];
   return {
     ok: true,
-    message: "¡Listo! Abre WhatsApp para enviar tu solicitud.",
+    message: t.done,
     whatsapp: `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`,
   };
 }

@@ -1,4 +1,5 @@
 import { CONTACT } from "@/config/contact";
+import type { Locale } from "@/i18n/dictionaries";
 
 // Datos del sitio para el SEO: dirección canónica, nombre, imagen para compartir
 // y las palabras con las que la gente busca el juego.
@@ -26,8 +27,51 @@ export const KEYWORDS = [
   "Capital Games Colombia",
 ];
 
-/** Datos estructurados (schema.org) del juego, la organización y el sitio, para Google, Bing y los asistentes de IA. */
-export function structuredData() {
+/** Lo mismo para la versión en inglés. */
+export const KEYWORDS_EN = [
+  "Firme por la Patria",
+  "Firme por la Patria Game",
+  "free browser game",
+  "free online game",
+  "cops and robbers game",
+  "police chase game",
+  "Colombian video game",
+  "game set in Colombia",
+  "Bogotá",
+  "Medellín",
+  "Cartagena",
+  "3D web game",
+  "play without downloading",
+  "Capital Games Colombia",
+];
+
+/** Textos de la ficha del juego en cada idioma. */
+const GAME_TEXT: Record<Locale, { description: string; genre: string[]; platforms: string[]; country: string }> = {
+  es: {
+    description:
+      "Juego 3D gratis en el navegador: elige tu mapa y tu misión en diez ciudades de Colombia (Bogotá, Medellín, Barranquilla, Cali, Cartagena y más), sigue las pistas, persigue y captura a los sospechosos, maneja carros, motos, helicópteros y aviones.",
+    genre: ["Acción", "Aventura", "Persecución"],
+    platforms: ["Navegador web", "iOS", "Android", "Roblox"],
+    country: "Colombia",
+  },
+  en: {
+    description:
+      "Free 3D browser game: pick your map and mission in ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cartagena and more), follow the clues, chase and catch the suspects, and drive cars, motorbikes, helicopters and planes.",
+    genre: ["Action", "Adventure", "Chase"],
+    platforms: ["Web browser", "iOS", "Android", "Roblox"],
+    country: "Colombia",
+  },
+};
+
+/**
+ * Datos estructurados (schema.org) del juego, la organización y el sitio, para
+ * Google, Bing y los asistentes de IA, en el idioma de la página que los lleva.
+ */
+export function structuredData(locale: Locale = "es") {
+  const english = locale === "en";
+  const home = english ? `${SITE_URL}/en` : `${SITE_URL}/`;
+  const play = english ? `${SITE_URL}/en/play` : `${SITE_URL}/jugar`;
+  const text = GAME_TEXT[locale];
   const organization = {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organizacion`,
@@ -50,25 +94,33 @@ export function structuredData() {
         publisher: { "@id": `${SITE_URL}/#organizacion` },
       },
       {
+        "@type": "WebPage",
+        "@id": `${home}#pagina`,
+        url: home,
+        name: SITE_NAME,
+        inLanguage: english ? "en" : "es-CO",
+        isPartOf: { "@id": `${SITE_URL}/#sitio` },
+        about: { "@id": `${home}#juego` },
+      },
+      {
         "@type": "VideoGame",
-        "@id": `${SITE_URL}/#juego`,
+        "@id": `${home}#juego`,
         name: SITE_NAME,
         alternateName: "Firme por la Patria",
-        url: `${SITE_URL}/jugar`,
+        url: play,
         image: `${SITE_URL}${SHARE_IMAGE.url}`,
-        description:
-          "Juego 3D gratis en el navegador: elige tu mapa y tu misión en Bogotá, Medellín, Barranquilla o Cali, sigue las pistas, persigue y captura a los sospechosos, maneja carros, motos, helicópteros y aviones.",
-        genre: ["Acción", "Aventura", "Persecución"],
-        gamePlatform: ["Navegador web", "iOS", "Android", "Roblox"],
+        description: text.description,
+        genre: text.genre,
+        gamePlatform: text.platforms,
         applicationCategory: "Game",
         operatingSystem: "Web, iOS, Android",
         playMode: "SinglePlayer",
-        inLanguage: ["es", "en"],
+        inLanguage: english ? "en" : "es",
         isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "COP", availability: "https://schema.org/InStock", url: `${SITE_URL}/jugar` },
+        offers: { "@type": "Offer", price: "0", priceCurrency: english ? "USD" : "COP", availability: "https://schema.org/InStock", url: play },
         author: { "@id": `${SITE_URL}/#organizacion` },
         publisher: { "@id": `${SITE_URL}/#organizacion` },
-        countryOfOrigin: { "@type": "Country", name: "Colombia" },
+        countryOfOrigin: { "@type": "Country", name: text.country },
       },
     ],
   };

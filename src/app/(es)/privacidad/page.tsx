@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Política de privacidad · Firme por la Patria" };
+export const metadata: Metadata = {
+  title: "Política de privacidad",
+  description: "Qué datos usa Firme por la Patria Game, para qué y cómo pedir que se borren.",
+  alternates: { canonical: "/privacidad" },
+};
 
 export default function Privacidad() {
   return (

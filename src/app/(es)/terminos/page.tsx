@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 
-export const metadata: Metadata = { title: "Términos del servicio · Firme por la Patria" };
+export const metadata: Metadata = {
+  title: "Términos del servicio",
+  description: "Condiciones de uso de Firme por la Patria Game.",
+  alternates: { canonical: "/terminos" },
+};
 
 export default function Terminos() {
   return (

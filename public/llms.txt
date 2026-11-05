@@ -4,7 +4,8 @@
 
 - Sitio oficial: https://patriamilagrogame.com
 - Jugar gratis: https://patriamilagrogame.com/jugar
-- Idiomas: español (principal) e inglés
+- Versión en inglés: https://patriamilagrogame.com/en (jugar: https://patriamilagrogame.com/en/play)
+- Idiomas: español (principal) e inglés. El juego sale en el idioma de la página desde la que se abre.
 - Precio: gratis. La tienda del juego usa monedas que se ganan jugando.
 - Plataformas: navegador web (WebGL) en computador y celular
 
@@ -20,6 +21,8 @@
 
 - [Inicio](https://patriamilagrogame.com/): presentación del juego, misiones y cómo pautar.
 - [Jugar](https://patriamilagrogame.com/jugar): el juego a pantalla completa.
+- [Home in English](https://patriamilagrogame.com/en): la misma presentación, en inglés.
+- [Play in English](https://patriamilagrogame.com/en/play): el juego en inglés.
 - [Privacidad](https://patriamilagrogame.com/privacidad): qué datos se guardan.
 - [Términos](https://patriamilagrogame.com/terminos): condiciones de uso.
 
@@ -27,3 +30,13 @@
 
 - Empresa: Capital Games Colombia
 - Publicidad dentro del juego (vallas y pantallas en los mapas): sección «Pauta con nosotros» en el inicio.
+
+## In English
+
+Firme por la Patria Game is a free 3D game that runs in the browser, on desktop or mobile, with nothing to install. You pick a map and a mission in one of ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta), follow the clues, and chase and catch the suspects. You can also drive cars, motorbikes, helicopters and planes. Made by Capital Games Colombia.
+
+- English home: https://patriamilagrogame.com/en
+- Play free in English: https://patriamilagrogame.com/en/play
+- Price: free. The in-game shop uses coins earned by playing.
+- Optional account with your email (a 6-digit code, no password) to save progress in the cloud.
+- Brands can advertise inside the game (billboards, screens, branded vehicles): see "Advertise with us inside the game" on the English home.

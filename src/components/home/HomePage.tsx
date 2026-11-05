@@ -6,7 +6,8 @@ import Contact from "@/components/home/Contact";
 import Features from "@/components/home/Features";
 import Hero from "@/components/home/Hero";
 import MissionCards from "@/components/home/MissionCards";
-import { DEFAULT_LOCALE, getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import LanguageSwitch from "@/components/i18n/LanguageSwitch";
+import { getDictionary, type Dictionary, type Locale } from "@/i18n/dictionaries";
 import { getGameContent } from "@/lib/missionStore";
 import { DEFAULT_MISSIONS } from "@/lib/missions";
 import { structuredData } from "@/lib/site";
@@ -16,12 +17,16 @@ const content = cache(getGameContent);
 
 // Home de la demo: portada del juego, misiones, cómo se juega, pauta y tiendas. Lo
 // que viene de /admin llega por streaming; mientras tanto se ve lo de fábrica.
-export default function Home() {
-  const t = getDictionary(DEFAULT_LOCALE);
+// La misma página sirve los dos idiomas: «/» en español y «/en» en inglés.
+export default function HomePage({ locale }: { locale: Locale }) {
+  const t = getDictionary(locale);
   return (
-    <main className="flex flex-1 flex-col">
+    <main lang={locale} className="relative flex flex-1 flex-col">
+      <div className="absolute right-4 top-4 z-20 sm:right-8">
+        <LanguageSwitch t={t} hrefs={{ es: getDictionary("es").routes.home, en: getDictionary("en").routes.home }} />
+      </div>
       {/* Datos estructurados (schema.org): el juego, el sitio y la empresa, para Google, Bing y los asistentes de IA. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(locale)).replace(/</g, "\\u003c") }} />
       <Suspense fallback={<Hero t={t} heroUrl={null} lead={t.home.lead} />}>
         <HeroFromAdmin t={t} />
       </Suspense>
@@ -56,7 +61,7 @@ export default function Home() {
           <div className="flex flex-col items-start gap-4 lg:items-center lg:text-center">
             <p className="text-lg font-semibold">{t.home.finalCta}</p>
             <Link
-              href="/jugar"
+              href={t.routes.play}
               className="game-button inline-flex min-h-16 items-center rounded-2xl border-4 border-white bg-accent px-10 font-display text-3xl uppercase tracking-wide text-accent-ink"
             >
               {t.home.play}
@@ -75,7 +80,9 @@ export default function Home() {
 
 async function HeroFromAdmin({ t }: { t: Dictionary }) {
   const { home } = await content();
-  return <Hero t={t} heroUrl={home.heroUrl} lead={home.lead || t.home.lead} />;
+  // El texto de /admin en el idioma de la página; si no está, el de fábrica.
+  const lead = t.locale === "en" ? home.leadEn : home.lead;
+  return <Hero t={t} heroUrl={home.heroUrl} lead={lead || t.home.lead} />;
 }
 
 async function MissionsFromAdmin({ t }: { t: Dictionary }) {

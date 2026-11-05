@@ -12,6 +12,10 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {missions.map((mission) => {
         const ready = mission.status === "playable";
+        // En inglés, los textos en inglés de /admin (si alguno quedó vacío, el de español).
+        const english = t.locale === "en";
+        const title = (english && mission.titleEn) || mission.title;
+        const text = (english && mission.missionEn) || mission.mission;
         return (
           <li
             key={mission.id}
@@ -43,11 +47,11 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
               </span>
             </div>
             <div className="flex flex-1 flex-col gap-2 p-5">
-              <h3 className="font-display text-2xl leading-tight">{mission.title}</h3>
-              <p className="flex-1 text-sm text-foreground/85">{mission.mission}</p>
+              <h3 className="font-display text-2xl leading-tight">{title}</h3>
+              <p className="flex-1 text-sm text-foreground/85">{text}</p>
               {ready ? (
                 <Link
-                  href="/jugar"
+                  href={t.routes.play}
                   className="game-button mt-3 inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-white bg-game-green font-display text-xl uppercase tracking-wide text-white"
                 >
                   {t.home.missionPlay}

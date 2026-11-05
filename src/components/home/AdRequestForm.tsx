@@ -85,6 +85,7 @@ export default function AdRequestForm({ t }: { t: Dictionary }) {
         </div>
         <p className="text-xs text-muted">{form.logoHint}</p>
       </div>
+      <input type="hidden" name="lang" value={t.locale} />
       {/* Campo trampa para robots: oculto para las personas. */}
       <input type="text" name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <button

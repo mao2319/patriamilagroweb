@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   // /admin sube fotos de misiones (hasta 4 MB) con una Server Action.
   experimental: {
     serverActions: { bodySizeLimit: "4.5mb" },
+    // Hay un layout raíz por idioma (app/(es) y app/(en)): la página 404 de todo
+    // el sitio va aparte, en app/global-not-found.tsx.
+    globalNotFound: true,
   },
   // Fotos de misiones y portada subidas en /admin (Blob del proyecto).
   images: {

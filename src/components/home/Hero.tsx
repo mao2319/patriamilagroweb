@@ -15,7 +15,7 @@ export default function Hero({ t, heroUrl, lead }: { t: Dictionary; heroUrl: str
           <Image src={heroUrl} alt="" fill priority sizes="(max-width: 1400px) 100vw, 1400px" className="object-cover" />
         </div>
       ) : (
-        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-10 sm:pt-14">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-16 sm:pt-14">
           <Logo t={t} />
           <div className="relative -mt-4 aspect-[16/9] w-full max-w-5xl">
             <Image src={FALLBACK_ART} alt="" fill priority sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain object-bottom" />
@@ -30,7 +30,7 @@ export default function Hero({ t, heroUrl, lead }: { t: Dictionary; heroUrl: str
         <p className="max-w-2xl text-lg font-medium text-foreground [text-shadow:0_2px_8px_rgba(10,5,40,0.8)] sm:text-xl">{lead}</p>
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <Link
-            href="/jugar"
+            href={t.routes.play}
             className="game-button inline-flex min-h-16 items-center gap-3 rounded-2xl border-4 border-white bg-accent px-10 font-display text-3xl uppercase tracking-wide text-accent-ink"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-8 w-8" fill="currentColor">
