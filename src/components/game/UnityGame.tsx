@@ -22,6 +22,7 @@ type Status = "loading" | "ready" | "error";
 
 const BUILD_NAME = "firme";
 const SLOW_AFTER_MS = 25_000;
+const MAX_TOUCH_PIXEL_RATIO = 1.5;
 
 let webgl2: boolean | null = null;
 
@@ -131,6 +132,9 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
             companyName: "Capital Games",
             productName: "Firme por la Patria",
             productVersion: "0.1",
+            // En el celular se limita la resolución: las pantallas de densidad 3
+            // obligan a dibujar 9 veces más píxeles que a densidad 1 y el juego se traba.
+            ...(isTouch() ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, MAX_TOUCH_PIXEL_RATIO) } : {}),
             // Sin el banner de errores de Unity: el portal muestra los suyos.
             showBanner: () => undefined,
           },

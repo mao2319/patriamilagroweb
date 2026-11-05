@@ -125,7 +125,7 @@ export function MissionEditor({ mission }: { mission: Mission }) {
           className={field}
         />
         <p className="text-xs text-muted">
-          De {MIN_SUSPECTS} a {MAX_SUSPECTS}. El juego ajusta el contador y los textos de la misión.
+          De {MIN_SUSPECTS} a {MAX_SUSPECTS}, más los 2 ladrones de la calle que trae cada mapa (también suman al contador). El juego ajusta el contador y los textos de la misión.
         </p>
         <label className="text-sm font-semibold" htmlFor={`coins-${mission.id}`}>
           Monedas en el mapa
