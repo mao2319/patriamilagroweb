@@ -12,14 +12,22 @@ const BUILD_URL = (process.env.NEXT_PUBLIC_UNITY_BUILD_URL || "/unity").replace(
 export default function PlayPage({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
   return (
-    <main lang={locale} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-8 sm:px-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-bold sm:text-3xl">{t.play.title}</h1>
-        <Link href={t.routes.home} className="underline underline-offset-4">
-          {t.play.back}
-        </Link>
-      </div>
-      <GameExperience t={t} buildUrl={BUILD_URL} buildVersion={unityBuildVersion()} />
+    <main lang={locale} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 pb-8 pt-4 sm:px-8">
+      {/* El juego primero; debajo, en una sola línea: título, ayuda, volver y pantalla completa. */}
+      <GameExperience
+        t={t}
+        buildUrl={BUILD_URL}
+        buildVersion={unityBuildVersion()}
+        footerStart={<h1 className="text-xl font-bold sm:text-2xl">{t.play.title}</h1>}
+        footerEnd={
+          <Link
+            href={t.routes.home}
+            className="inline-flex min-h-11 items-center rounded-full border border-foreground/30 px-5 font-semibold text-foreground"
+          >
+            {t.play.back}
+          </Link>
+        }
+      />
     </main>
   );
 }

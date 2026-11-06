@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { listenGameEvents, type GameEvent } from "@/lib/unityBridge";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -87,9 +87,12 @@ interface UnityGameProps {
   /** Huella de la build: evita que el navegador mezcle archivos de builds distintas. */
   buildVersion?: string;
   onGameEvent?: (event: GameEvent) => void;
+  /** Lo que va en la misma línea de abajo, antes de la ayuda (el título) y después (volver al inicio). */
+  footerStart?: ReactNode;
+  footerEnd?: ReactNode;
 }
 
-export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: UnityGameProps) {
+export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent, footerStart, footerEnd }: UnityGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   // Sin pantalla completa del navegador (iPhone): el juego ocupa toda la ventana.
@@ -232,6 +235,16 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
     return () => frame.removeEventListener("pointerup", onTouch);
   }, [scene, touch, status, expanded, fullscreen]);
 
+  // Con pantalla completa ya puesta (por ejemplo desde el lobby), al empezar una
+  // partida el juego se fija en horizontal solo, sin pedir que se gire el celular;
+  // al volver al lobby se suelta (ahí se puede ver vertical).
+  useEffect(() => {
+    if (!touch || status !== "ready" || !document.fullscreenElement) return;
+    const orientation = screen.orientation as (LockableOrientation & { unlock?: () => void }) | undefined;
+    if (scene === "level") orientation?.lock?.("landscape").catch(() => undefined);
+    else orientation?.unlock?.();
+  }, [scene, touch, status]);
+
   // Expandido, la página no se desplaza por detrás.
   useEffect(() => {
     if (!expanded) return;
@@ -334,14 +347,19 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
         )}
       </div>
 
-      {status === "ready" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-          <span>{t.play.focusHint}</span>
-          <button type="button" onClick={fullscreen} className="min-h-11 rounded-full border border-foreground/30 px-5 font-semibold text-foreground">
-            {t.play.fullscreen}
-          </button>
+      {/* Una sola línea bajo el juego: título, ayuda, volver al inicio y pantalla completa. */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        {footerStart}
+        {status === "ready" && <span className="min-w-0 flex-1 text-sm text-muted">{t.play.focusHint}</span>}
+        <div className="ml-auto flex items-center gap-4">
+          {footerEnd}
+          {status === "ready" && (
+            <button type="button" onClick={fullscreen} className="min-h-11 rounded-full border border-foreground/30 px-5 font-semibold text-foreground">
+              {t.play.fullscreen}
+            </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

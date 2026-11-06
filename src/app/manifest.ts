@@ -17,6 +17,11 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0b1f3a",
     lang: "es-CO",
     categories: ["games", "entertainment"],
-    icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
+    // El presidente (personaje principal) en un círculo dorado: el mismo ícono de la pestaña.
+    icons: [
+      { src: "/icon.png", sizes: "512x512", type: "image/png" },
+      { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      { src: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+    ],
   };
 }

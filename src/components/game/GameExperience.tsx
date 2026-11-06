@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import StoreButtons from "@/components/StoreButtons";
 import UnityGame from "@/components/game/UnityGame";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -13,7 +13,19 @@ type Completed = Extract<GameEvent, { type: "levelCompleted" }>;
 // la versión completa (con la tienda del dispositivo primero), debajo del
 // juego para no tapar el festejo ni el resumen que muestra Unity. La lógica de la
 // partida sigue en Unity; aquí solo se reacciona a su aviso.
-export default function GameExperience({ t, buildUrl, buildVersion }: { t: Dictionary; buildUrl: string; buildVersion?: string }) {
+export default function GameExperience({
+  t,
+  buildUrl,
+  buildVersion,
+  footerStart,
+  footerEnd,
+}: {
+  t: Dictionary;
+  buildUrl: string;
+  buildVersion?: string;
+  footerStart?: ReactNode;
+  footerEnd?: ReactNode;
+}) {
   const [completed, setCompleted] = useState<Completed | null>(null);
 
   const onGameEvent = useCallback((event: GameEvent) => {
@@ -22,7 +34,7 @@ export default function GameExperience({ t, buildUrl, buildVersion }: { t: Dicti
 
   return (
     <div className="relative">
-      <UnityGame t={t} buildUrl={buildUrl} buildVersion={buildVersion} onGameEvent={onGameEvent} />
+      <UnityGame t={t} buildUrl={buildUrl} buildVersion={buildVersion} onGameEvent={onGameEvent} footerStart={footerStart} footerEnd={footerEnd} />
 
       {completed && (
         // Debajo del juego, sin taparlo: el resumen y el festejo los muestra Unity.
