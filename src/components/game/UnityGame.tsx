@@ -57,23 +57,6 @@ const installHintSeen = () => {
   }
 };
 
-// Cambios de tamaño de la ventana (al girar, o cuando Safari esconde o muestra sus barras).
-const subscribeResize = (onChange: () => void) => {
-  window.addEventListener("resize", onChange);
-  window.visualViewport?.addEventListener("resize", onChange);
-  return () => {
-    window.removeEventListener("resize", onChange);
-    window.visualViewport?.removeEventListener("resize", onChange);
-  };
-};
-// En horizontal, las barras de Safari se ven si la ventana es más baja que la pantalla
-// (en iPhone, screen.width es siempre el lado corto).
-const browserBarsShowing = () => {
-  if (window.innerWidth <= window.innerHeight) return false;
-  const shortSide = Math.min(screen.width, screen.height);
-  return window.innerHeight < shortSide - 24;
-};
-
 type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
 type LockableOrientation = ScreenOrientation & { lock?: (orientation: string) => Promise<void> };
 
@@ -128,10 +111,6 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
   const installed = useSyncExternalStore(noSubscribe, isInstalled, () => false);
   const hintSeen = useSyncExternalStore(noSubscribe, installHintSeen, () => true);
   const [hintClosed, setHintClosed] = useState(false);
-  // Truco de Safari en iPhone (como en los portales de juegos web): en horizontal, al
-  // deslizar la página hacia arriba Safari esconde sus barras. Mientras se vean, se pide
-  // deslizar; al esconderse, el juego queda a toda la pantalla.
-  const barsShowing = useSyncExternalStore(subscribeResize, browserBarsShowing, () => false);
   const closeHint = useCallback(() => {
     setHintClosed(true);
     try {
@@ -253,21 +232,16 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
     return () => frame.removeEventListener("pointerup", onTouch);
   }, [scene, touch, status, expanded, fullscreen]);
 
-  const swipeToHideBars = expanded && appleMobile && !installed && barsShowing;
-
-  // Expandido, la página no se desplaza por detrás (salvo para el truco de deslizar:
-  // ahí sí se desplaza, y al esconderse las barras queda quieta donde quedó).
+  // Expandido, la página no se desplaza por detrás.
   useEffect(() => {
-    if (!expanded || swipeToHideBars) return;
+    if (!expanded) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [expanded, swipeToHideBars]);
-  useEffect(() => {
-    if (expanded && !appleMobile) window.scrollTo(0, 0);
-  }, [expanded, appleMobile]);
+  }, [expanded]);
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -340,16 +314,6 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           </button>
         )}
 
-        {/* iPhone en horizontal con las barras de Safari a la vista: deslizar hacia arriba las esconde. */}
-        {swipeToHideBars && status === "ready" && (
-          <div className="absolute inset-0 z-30 flex touch-pan-y flex-col items-center justify-center gap-3 bg-black/65 text-center text-white">
-            <span aria-hidden="true" className="animate-bounce text-5xl leading-none">
-              ↑
-            </span>
-            <p className="max-w-sm text-lg font-bold">{t.play.swipeUp}</p>
-          </div>
-        )}
-
         {/* iPhone sin instalar: cómo jugar sin las barras de Safari (una sola vez). */}
         {status === "ready" && appleMobile && !installed && !hintSeen && !hintClosed && (
           <div className="absolute inset-x-0 top-2 z-20 flex justify-center px-14">
@@ -369,8 +333,6 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           </div>
         )}
       </div>
-
-      {swipeToHideBars && <div aria-hidden="true" className="h-[120vh]" />}
 
       {status === "ready" && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">

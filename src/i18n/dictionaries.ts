@@ -104,7 +104,6 @@ const es = {
     exitFullscreen: "Salir de pantalla completa",
     installHint: "Para jugar sin las barras del navegador: toca Compartir y luego «Agregar a inicio». Ábrelo desde ese ícono.",
     installHintClose: "Entendido",
-    swipeUp: "Desliza hacia arriba para jugar a pantalla completa",
   },
   result: {
     title: "¡Misión cumplida!",
@@ -228,7 +227,6 @@ const en: Dictionary = {
     exitFullscreen: "Exit full screen",
     installHint: "To play without the browser bars: tap Share, then “Add to Home Screen”. Open it from that icon.",
     installHintClose: "Got it",
-    swipeUp: "Swipe up to play full screen",
   },
   result: {
     title: "Mission accomplished!",
