@@ -8,7 +8,7 @@ import { MAX_TRACK_BYTES, MAX_TRACKS, MUSIC_PREFIX, MUSIC_TYPES, type MusicTrack
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
 import type { AdRequest } from "@/lib/adRequests";
 import { SEASON_THEMES, suggestedDates, type SeasonId, type SeasonSettings } from "@/lib/seasons";
-import { MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
+import { DEFAULT_LOBBY_PHRASES, MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
 import {
   addMusic,
   login,
@@ -293,7 +293,7 @@ export function PhrasesEditor({ phrases }: { phrases: GamePhrases }) {
     <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 sm:p-6" aria-labelledby="frases-titulo">
       <div className="flex flex-col gap-1">
         <h2 id="frases-titulo" className="text-xl font-bold">
-          Voces y mensajes de los delincuentes
+          Voces y mensajes del juego
         </h2>
         <p className="text-sm text-muted">
           Una frase por línea (máx. {MAX_PHRASES} y {MAX_PHRASE_LENGTH} caracteres). Escribe <code className="text-foreground">{NAME_TOKEN}</code> donde va
@@ -301,6 +301,19 @@ export function PhrasesEditor({ phrases }: { phrases: GamePhrases }) {
         </p>
       </div>
       <form action={action} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-semibold" htmlFor="frases-lobby">
+            Lo que dice el presidente en el lobby (por el radio, en este orden)
+          </label>
+          <textarea
+            id="frases-lobby"
+            name="lobby"
+            defaultValue={(phrases.lobby.length ? phrases.lobby : DEFAULT_LOBBY_PHRASES).join("\n")}
+            placeholder={DEFAULT_LOBBY_PHRASES[0]}
+            className={area}
+          />
+          <p className="text-xs text-muted">Reemplazan a los de fábrica. Si lo dejas vacío, dice los de fábrica. En inglés salen los del juego.</p>
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold" htmlFor="frases-captura">

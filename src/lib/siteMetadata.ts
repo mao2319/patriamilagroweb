@@ -37,6 +37,9 @@ export function siteMetadata(locale: Locale): Metadata {
       images: [{ ...SHARE_IMAGE, alt: t.meta.shareImageAlt }],
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [SHARE_IMAGE.url] },
+    // En iPhone, agregado a la pantalla de inicio, abre como app: sin las barras de Safari.
+    appleWebApp: { capable: true, title: "Firme por la Patria", statusBarStyle: "black-translucent" },
+    other: { "apple-mobile-web-app-capable": "yes" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     verification,
   };
@@ -44,4 +47,6 @@ export function siteMetadata(locale: Locale): Metadata {
 
 export const siteViewport: Viewport = {
   themeColor: "#0b1f3a",
+  // El juego usa toda la pantalla, también bajo la muesca (los controles respetan los bordes seguros).
+  viewportFit: "cover",
 };

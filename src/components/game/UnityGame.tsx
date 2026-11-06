@@ -41,6 +41,38 @@ const noSubscribe = () => () => undefined;
 
 // Celular o tableta (el dedo es el puntero principal).
 const isTouch = () => window.matchMedia?.("(pointer: coarse)").matches ?? false;
+// iPhone y iPad (también Chrome y Edge, que ahí usan el motor de Safari).
+const isAppleMobile = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Abierto como app desde la pantalla de inicio (sin barras del navegador).
+const isInstalled = () =>
+  window.matchMedia?.("(display-mode: fullscreen)").matches ||
+  window.matchMedia?.("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+const INSTALL_HINT_KEY = "firme:install-hint";
+const installHintSeen = () => {
+  try {
+    return localStorage.getItem(INSTALL_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+// Cambios de tamaño de la ventana (al girar, o cuando Safari esconde o muestra sus barras).
+const subscribeResize = (onChange: () => void) => {
+  window.addEventListener("resize", onChange);
+  window.visualViewport?.addEventListener("resize", onChange);
+  return () => {
+    window.removeEventListener("resize", onChange);
+    window.visualViewport?.removeEventListener("resize", onChange);
+  };
+};
+// En horizontal, las barras de Safari se ven si la ventana es más baja que la pantalla
+// (en iPhone, screen.width es siempre el lado corto).
+const browserBarsShowing = () => {
+  if (window.innerWidth <= window.innerHeight) return false;
+  const shortSide = Math.min(screen.width, screen.height);
+  return window.innerHeight < shortSide - 24;
+};
 
 type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
 type LockableOrientation = ScreenOrientation & { lock?: (orientation: string) => Promise<void> };
@@ -91,6 +123,23 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
   const [progress, setProgress] = useState(0);
   const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // En iPhone la página no puede quitar las barras de Safari: se explica cómo instalar el juego.
+  const appleMobile = useSyncExternalStore(noSubscribe, isAppleMobile, () => false);
+  const installed = useSyncExternalStore(noSubscribe, isInstalled, () => false);
+  const hintSeen = useSyncExternalStore(noSubscribe, installHintSeen, () => true);
+  const [hintClosed, setHintClosed] = useState(false);
+  // Truco de Safari en iPhone (como en los portales de juegos web): en horizontal, al
+  // deslizar la página hacia arriba Safari esconde sus barras. Mientras se vean, se pide
+  // deslizar; al esconderse, el juego queda a toda la pantalla.
+  const barsShowing = useSyncExternalStore(subscribeResize, browserBarsShowing, () => false);
+  const closeHint = useCallback(() => {
+    setHintClosed(true);
+    try {
+      localStorage.setItem(INSTALL_HINT_KEY, "1");
+    } catch {
+      // Sin almacenamiento (modo privado): solo se cierra por ahora.
+    }
+  }, []);
 
   useEffect(() => {
     if (!onGameEvent) return;
@@ -191,21 +240,34 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
       setExpanded(true);
       return;
     }
+    // Si el toque que abrió el mapa (en el lobby) todavía vale como gesto del usuario,
+    // pasa a pantalla completa ya: así el primer toque en el nivel va directo al
+    // joystick y no se pierde en el cambio de tamaño.
+    const activation = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
+    if (activation?.isActive) {
+      const now = window.setTimeout(() => void fullscreen(), 0);
+      return () => window.clearTimeout(now);
+    }
     const onTouch = () => void fullscreen();
     frame.addEventListener("pointerup", onTouch, { once: true });
     return () => frame.removeEventListener("pointerup", onTouch);
   }, [scene, touch, status, expanded, fullscreen]);
 
-  // Expandido, la página no se desplaza por detrás.
+  const swipeToHideBars = expanded && appleMobile && !installed && barsShowing;
+
+  // Expandido, la página no se desplaza por detrás (salvo para el truco de deslizar:
+  // ahí sí se desplaza, y al esconderse las barras queda quieta donde quedó).
   useEffect(() => {
-    if (!expanded) return;
+    if (!expanded || swipeToHideBars) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    window.scrollTo(0, 0);
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [expanded]);
+  }, [expanded, swipeToHideBars]);
+  useEffect(() => {
+    if (expanded && !appleMobile) window.scrollTo(0, 0);
+  }, [expanded, appleMobile]);
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -213,7 +275,8 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
         ref={frameRef}
         className={
           expanded
-            ? "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black"
+            ? // Respeta la muesca y la barra de inicio del iPhone acostado (los controles no quedan debajo).
+              "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]"
             : `relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none ${
                 // El lobby se puede ver en vertical en el celular: el marco ocupa la pantalla.
                 scene === "lobby" ? "pointer-coarse:portrait:aspect-auto pointer-coarse:portrait:h-[100svh]" : ""
@@ -277,6 +340,28 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           </button>
         )}
 
+        {/* iPhone en horizontal con las barras de Safari a la vista: deslizar hacia arriba las esconde. */}
+        {swipeToHideBars && status === "ready" && (
+          <div className="absolute inset-0 z-30 flex touch-pan-y flex-col items-center justify-center gap-3 bg-black/65 text-center text-white">
+            <span aria-hidden="true" className="animate-bounce text-5xl leading-none">
+              ↑
+            </span>
+            <p className="max-w-sm text-lg font-bold">{t.play.swipeUp}</p>
+          </div>
+        )}
+
+        {/* iPhone sin instalar: cómo jugar sin las barras de Safari (una sola vez). */}
+        {status === "ready" && appleMobile && !installed && !hintSeen && !hintClosed && (
+          <div className="absolute inset-x-0 top-2 z-20 flex justify-center px-14">
+            <p role="status" className="flex items-center gap-3 rounded-xl bg-black/80 px-4 py-2 text-sm text-white shadow-lg">
+              <span>{t.play.installHint}</span>
+              <button type="button" onClick={closeHint} className="min-h-9 shrink-0 rounded-lg bg-accent px-3 font-bold text-accent-ink">
+                {t.play.installHintClose}
+              </button>
+            </p>
+          </div>
+        )}
+
         {/* Jugando, en el celular el juego va en horizontal (el lobby se puede ver vertical). */}
         {scene === "level" && (
           <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-background/95 p-6 text-center text-lg font-semibold pointer-coarse:portrait:flex">
@@ -284,6 +369,8 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent }: Un
           </div>
         )}
       </div>
+
+      {swipeToHideBars && <div aria-hidden="true" className="h-[120vh]" />}
 
       {status === "ready" && (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">

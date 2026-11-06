@@ -1,15 +1,18 @@
 import type { MetadataRoute } from "next";
 import { SITE_NAME } from "@/lib/site";
 
-// Manifiesto web: nombre, colores e ícono cuando se agrega el sitio a la pantalla de inicio.
+// Manifiesto web: nombre, colores e ícono cuando se agrega el sitio a la pantalla de
+// inicio. Instalado, abre directo el juego a pantalla completa y en horizontal: sin
+// pestañas, buscador ni barras del navegador (en iPhone es la única forma de quitarlas).
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
     short_name: "Firme por la Patria",
     description: "Juego 3D gratis en el navegador: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
-    start_url: "/",
-    display: "standalone",
-    orientation: "any",
+    start_url: "/jugar",
+    display: "fullscreen",
+    display_override: ["fullscreen", "standalone"],
+    orientation: "landscape",
     background_color: "#0b1f3a",
     theme_color: "#0b1f3a",
     lang: "es-CO",
