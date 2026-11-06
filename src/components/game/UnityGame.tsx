@@ -22,7 +22,10 @@ type Status = "loading" | "ready" | "error";
 
 const BUILD_NAME = "firme";
 const SLOW_AFTER_MS = 25_000;
-const MAX_TOUCH_PIXEL_RATIO = 1.5;
+// En el celular el juego se pide a 2× (antes 1,5×): la interfaz (textos, botones) se ve
+// nítida. La escena 3D se dibuja al 75 % de eso dentro del juego (RenderQuality en Unity),
+// así que cuesta lo mismo que antes (2 × 0,75 = 1,5).
+const MAX_TOUCH_PIXEL_RATIO = 2;
 
 let webgl2: boolean | null = null;
 
