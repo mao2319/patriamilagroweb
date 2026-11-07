@@ -3,7 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useActionState, useState } from "react";
 import type { HomeContent } from "@/lib/missionStore";
-import { MAX_COINS, MAX_SUSPECTS, MAX_TIME_SECONDS, MIN_COINS, MIN_SUSPECTS, MIN_TIME_SECONDS, type Mission } from "@/lib/missions";
+import { DEFAULT_COOP_SUSPECTS, MAX_COINS, MAX_COOP_SUSPECTS, MAX_SUSPECTS, MAX_TIME_SECONDS, MIN_COINS, MIN_COOP_SUSPECTS, MIN_SUSPECTS, MIN_TIME_SECONDS, type Mission } from "@/lib/missions";
 import { MAX_TRACK_BYTES, MAX_TRACKS, MUSIC_PREFIX, MUSIC_TYPES, type MusicTrack } from "@/lib/music";
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
 import type { AdRequest } from "@/lib/adRequests";
@@ -126,6 +126,22 @@ export function MissionEditor({ mission }: { mission: Mission }) {
         />
         <p className="text-xs text-muted">
           De {MIN_SUSPECTS} a {MAX_SUSPECTS}, más los 2 ladrones de la calle que trae cada mapa (también suman al contador). El juego ajusta el contador y los textos de la misión.
+        </p>
+        <label className="text-sm font-semibold" htmlFor={`coop-${mission.id}`}>
+          Delincuentes en partidas en compañía
+        </label>
+        <input
+          id={`coop-${mission.id}`}
+          name="coopSuspects"
+          type="number"
+          inputMode="numeric"
+          min={MIN_COOP_SUSPECTS}
+          max={MAX_COOP_SUSPECTS}
+          defaultValue={mission.coopSuspects}
+          className={field}
+        />
+        <p className="text-xs text-muted">
+          De {MIN_COOP_SUSPECTS} a {MAX_COOP_SUSPECTS}. Por defecto, {DEFAULT_COOP_SUSPECTS}. Se usan cuando alguien se une a la partida de otro jugador; si son más de los que trae el mapa, el juego copia los que falten.
         </p>
         <label className="text-sm font-semibold" htmlFor={`coins-${mission.id}`}>
           Monedas en el mapa

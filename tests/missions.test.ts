@@ -68,4 +68,12 @@ describe("delincuentes por mapa", () => {
     expect(sanitizeOverride({ suspects: "2.5" }).suspects).toBeUndefined();
     expect(mergeMissions({ bogota: { suspects: 3 } })[0].suspects).toBe(3);
   });
+
+  it("en compañía vienen 20 por defecto y en /admin se pueden poner de 5 a 30", () => {
+    expect(DEFAULT_MISSIONS.every((m) => m.coopSuspects === 20)).toBe(true);
+    expect(sanitizeOverride({ coopSuspects: "25" }).coopSuspects).toBe(25);
+    expect(sanitizeOverride({ coopSuspects: "4" }).coopSuspects).toBeUndefined();
+    expect(sanitizeOverride({ coopSuspects: "31" }).coopSuspects).toBeUndefined();
+    expect(mergeMissions({ bogota: { coopSuspects: 12 } })[0].coopSuspects).toBe(12);
+  });
 });

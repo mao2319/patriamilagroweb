@@ -54,6 +54,7 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
   const fields: Record<string, unknown> = {};
   for (const field of EDITABLE_FIELDS) fields[field] = form.get(field);
   fields.suspects = form.get("suspects");
+  fields.coopSuspects = form.get("coopSuspects");
   fields.coins = form.get("coins");
   const minutes = Number(form.get("timeMinutes"));
   if (Number.isInteger(minutes)) fields.timeLimitSeconds = minutes * 60;

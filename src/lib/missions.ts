@@ -22,6 +22,8 @@ export interface Mission {
   photoUrl: string | null;
   /** Cuántos delincuentes hay que capturar en el mapa (se cambia en /admin). */
   suspects: number;
+  /** Delincuentes en las partidas en compañía (se cambia en /admin). */
+  coopSuspects: number;
   /** Monedas repartidas en el mapa (se cambia en /admin). */
   coins: number;
   /** Tiempo del mapa en segundos (en /admin se edita en minutos). */
@@ -32,6 +34,11 @@ export interface Mission {
 export const MIN_SUSPECTS = 1;
 export const MAX_SUSPECTS = 8;
 export const DEFAULT_SUSPECTS = 5;
+
+/** Delincuentes en compañía: de 5 a 30 (20 por defecto); el juego copia los que falten. */
+export const MIN_COOP_SUSPECTS = 5;
+export const MAX_COOP_SUSPECTS = 30;
+export const DEFAULT_COOP_SUSPECTS = 20;
 
 /** Monedas por mapa: el juego admite hasta 3000. */
 export const MIN_COINS = 1;
@@ -46,7 +53,7 @@ export const DEFAULT_TIME_SECONDS = 600;
 /** Campos que se pueden cambiar desde /admin. */
 export const EDITABLE_FIELDS = ["title", "titleEn", "mission", "missionEn", "description", "descriptionEn", "status"] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
-export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects" | "coins" | "timeLimitSeconds">>;
+export type MissionOverride = Partial<Pick<Mission, EditableField | "photoUrl" | "suspects" | "coopSuspects" | "coins" | "timeLimitSeconds">>;
 
 export const DEFAULT_MISSIONS: Mission[] = [
   {
@@ -63,6 +70,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Among the cathedral, the stone buildings and the pigeons, follow the clues and watch out for traps.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -80,6 +88,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Uphill streets, rooftops and shortcuts all over the hill.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -97,6 +106,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Magdalena River, the breeze and lots of people: don't let anyone slip away.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -114,6 +124,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Trails, viewpoints and all of Cali at your feet.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -131,6 +142,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Heat, a busy market, the historic temple and crowded streets.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -148,6 +160,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Parks, guitars and green mountains around the square.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -165,6 +178,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "The Coffee Region: hills, viewpoints and the smell of coffee.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -182,6 +196,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Palm trees, white sand and the bluest sea in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -199,6 +214,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Colorful streets, horse carriages and the Clock Tower.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -216,6 +232,7 @@ export const DEFAULT_MISSIONS: Mission[] = [
     descriptionEn: "Sea, mountains and the oldest city in Colombia.",
     photoUrl: null,
     suspects: DEFAULT_SUSPECTS,
+    coopSuspects: DEFAULT_COOP_SUSPECTS,
     coins: DEFAULT_COINS,
     timeLimitSeconds: DEFAULT_TIME_SECONDS,
   },
@@ -244,6 +261,8 @@ export function sanitizeOverride(input: Record<string, unknown>): MissionOverrid
   if (typeof input.photoUrl === "string" && /^https:\/\//.test(input.photoUrl)) clean.photoUrl = input.photoUrl;
   const suspects = typeof input.suspects === "string" ? Number(input.suspects) : input.suspects;
   if (typeof suspects === "number" && Number.isInteger(suspects) && suspects >= MIN_SUSPECTS && suspects <= MAX_SUSPECTS) clean.suspects = suspects;
+  const coop = wholeNumber(input.coopSuspects);
+  if (coop !== null && coop >= MIN_COOP_SUSPECTS && coop <= MAX_COOP_SUSPECTS) clean.coopSuspects = coop;
   const coins = wholeNumber(input.coins);
   if (coins !== null && coins >= MIN_COINS && coins <= MAX_COINS) clean.coins = coins;
   const time = wholeNumber(input.timeLimitSeconds);
