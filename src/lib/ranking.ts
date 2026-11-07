@@ -201,7 +201,15 @@ export interface PresenceDetail {
   views: number;
   today: number;
   week: number;
-  players: { name: string; country: string | null; countryName: string; best: number; me: boolean }[];
+  players: { id: string; name: string; country: string | null; countryName: string; best: number; me: boolean; room: CoopSeat | null }[];
+}
+
+/** Sala abierta del jugador (para el botón «Unirse»): mapa y puestos ocupados. */
+export interface CoopSeat {
+  level: string;
+  mission: string;
+  players: number;
+  max: number;
 }
 
 /**
@@ -209,7 +217,7 @@ export interface PresenceDetail {
  * y mejor puntaje), los invitados sin nombre y las visitas de hoy, de la
  * semana y en total.
  */
-export async function presenceDetail(playerId: string | null, limit = 50): Promise<PresenceDetail> {
+export async function presenceDetail(playerId: string | null, limit = 50, rooms: Map<string, CoopSeat> = new Map()): Promise<PresenceDetail> {
   const raw = await rest("rpc/presence_detail", { method: "POST", body: JSON.stringify({ p_limit: limit }) });
   const data = (raw ?? {}) as Record<string, unknown>;
   const count = (value: unknown) => Math.max(0, Number(value ?? 0) || 0);
@@ -221,11 +229,13 @@ export async function presenceDetail(playerId: string | null, limit = 50): Promi
     today: count(data.today),
     week: count(data.week),
     players: players.map((row) => ({
+      id: row.id,
       name: row.name,
       country: row.country,
       countryName: row.country ? countryName(row.country) : "",
       best: count(row.best),
       me: row.id === playerId,
+      room: row.id !== playerId ? (rooms.get(row.id) ?? null) : null,
     })),
   };
 }

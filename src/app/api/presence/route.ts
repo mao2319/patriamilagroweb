@@ -1,3 +1,4 @@
+import { coopEnabled, openRooms } from "@/lib/coop";
 import { heartbeat, presenceDetail, rankingEnabled, validId } from "@/lib/ranking";
 
 // En línea y visualizaciones para el lobby del juego: { session, visit, player }.
@@ -18,12 +19,15 @@ export async function POST(request: Request) {
 }
 
 // Detalle al tocar el contador en el lobby: ?id=<jugador> (para marcarlo).
-// Responde { online, guests, views, today, week, players: [{ name, country, countryName, best, me }] }.
+// Responde { online, guests, views, today, week, players: [{ id, name, country, countryName, best, me, room }] };
+// room ({ level, mission, players, max }) si el jugador tiene una sala con puesto libre (botón «Unirse»).
 export async function GET(request: Request) {
   if (!rankingEnabled()) return Response.json({ error: "ranking-off" }, { status: 503 });
   const id = new URL(request.url).searchParams.get("id");
   try {
-    const detail = await presenceDetail(validId(id) ? id : null);
+    // Si las salas fallan, el detalle sale igual (sin botones «Unirse»).
+    const rooms = coopEnabled() ? await openRooms().catch(() => new Map()) : new Map();
+    const detail = await presenceDetail(validId(id) ? id : null, 50, rooms);
     return Response.json(detail, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[presence]", error);
