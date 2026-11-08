@@ -22,7 +22,7 @@ import {
   saveSplash,
 } from "@/lib/missionStore";
 import { EDITABLE_FIELDS, sanitizeOverride } from "@/lib/missions";
-import { MAX_PHRASES, NAME_TOKEN, phraseLines } from "@/lib/phrases";
+import { MAX_PHRASES, NAME_TOKEN, aliasLines, phraseLines } from "@/lib/phrases";
 import { SEASON_IDS, type SeasonSettings } from "@/lib/seasons";
 
 export interface FormState {
@@ -106,11 +106,12 @@ export async function updatePhrases(_: FormState, form: FormData): Promise<FormS
   const capture = phraseLines(String(form.get("capture") ?? ""));
   const approach = phraseLines(String(form.get("approach") ?? ""));
   const lobby = phraseLines(String(form.get("lobby") ?? "")).filter((line) => !line.includes(NAME_TOKEN));
-  await savePhrases({ capture, approach, lobby });
+  const aliases = aliasLines(String(form.get("aliases") ?? ""));
+  await savePhrases({ capture, approach, lobby, aliases });
   refresh();
   return {
     ok: true,
-    message: `Guardado: ${capture.length} de captura, ${approach.length} al acercarse y ${lobby.length} del lobby (máx. ${MAX_PHRASES} de cada una). El juego las usa al abrirse.`,
+    message: `Guardado: ${capture.length} de captura, ${approach.length} al acercarse y ${lobby.length} del lobby y ${aliases.length || "los"} alias de compañía (máx. ${MAX_PHRASES} de cada una). El juego las usa al abrirse.`,
   };
 }
 

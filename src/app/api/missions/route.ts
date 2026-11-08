@@ -1,4 +1,5 @@
 import { getGameContent } from "@/lib/missionStore";
+import { coopAliases } from "@/lib/phrases";
 
 // Lo que lee el juego: las misiones del tablero (título, misión, foto y si ya
 // se puede jugar), la imagen del splash, el tema de temporada activo y las
@@ -7,7 +8,7 @@ import { getGameContent } from "@/lib/missionStore";
 export async function GET() {
   const { missions, splashUrl, season, phrases, music } = await getGameContent();
   return Response.json(
-    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach, lobbyPhrases: phrases.lobby, music },
+    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach, lobbyPhrases: phrases.lobby, coopAliases: coopAliases(phrases), music },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=300" } },
   );
 }

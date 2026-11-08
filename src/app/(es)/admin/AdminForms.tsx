@@ -8,7 +8,7 @@ import { MAX_TRACK_BYTES, MAX_TRACKS, MUSIC_PREFIX, MUSIC_TYPES, type MusicTrack
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
 import type { AdRequest } from "@/lib/adRequests";
 import { SEASON_THEMES, suggestedDates, type SeasonId, type SeasonSettings } from "@/lib/seasons";
-import { DEFAULT_LOBBY_PHRASES, MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
+import { DEFAULT_COOP_ALIASES, DEFAULT_LOBBY_PHRASES, MAX_ALIAS_LENGTH, MAX_PHRASE_LENGTH, MAX_PHRASES, NAME_TOKEN, type GamePhrases } from "@/lib/phrases";
 import {
   addMusic,
   login,
@@ -355,6 +355,22 @@ export function PhrasesEditor({ phrases }: { phrases: GamePhrases }) {
               className={area}
             />
           </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-semibold" htmlFor="frases-alias">
+            Alias de los delincuentes en partidas en compañía
+          </label>
+          <textarea
+            id="frases-alias"
+            name="aliases"
+            defaultValue={(phrases.aliases.length ? phrases.aliases : DEFAULT_COOP_ALIASES).join("\n")}
+            placeholder={DEFAULT_COOP_ALIASES[0]}
+            className={area}
+          />
+          <p className="text-xs text-muted">
+            Uno por línea (hasta {MAX_ALIAS_LENGTH} caracteres). Cuando alguien se une a una partida, los delincuentes de más toman estos nombres en orden, sin repetir
+            ninguno (tampoco los que ya trae el mapa). Si lo dejas vacío, usa los de fábrica.
+          </p>
         </div>
         <button type="submit" disabled={pending} className={`${button} self-start`}>
           {pending ? "Guardando…" : "Guardar frases"}

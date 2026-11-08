@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOBBY_PHRASES, MAX_PHRASE_LENGTH, MAX_PHRASES, phraseLines, sanitizePhrases } from "@/lib/phrases";
+import { DEFAULT_COOP_ALIASES, DEFAULT_LOBBY_PHRASES, MAX_ALIAS_LENGTH, MAX_PHRASE_LENGTH, MAX_PHRASES, aliasLines, coopAliases, emptyPhrases, phraseLines, sanitizePhrases } from "@/lib/phrases";
 
 describe("frases de los delincuentes", () => {
   it("una por línea, sin vacías ni repetidas", () => {
@@ -14,8 +14,8 @@ describe("frases de los delincuentes", () => {
   it("guarda un máximo y tolera datos raros", () => {
     const many = Array.from({ length: 100 }, (_, i) => `Frase ${i}`).join("\n");
     expect(phraseLines(many)).toHaveLength(MAX_PHRASES);
-    expect(sanitizePhrases(null)).toEqual({ capture: [], approach: [], lobby: [] });
-    expect(sanitizePhrases({ capture: ["Uno", 3], approach: "Dos" })).toEqual({ capture: ["Uno"], approach: ["Dos"], lobby: [] });
+    expect(sanitizePhrases(null)).toEqual({ capture: [], approach: [], lobby: [], aliases: [] });
+    expect(sanitizePhrases({ capture: ["Uno", 3], approach: "Dos" })).toEqual({ capture: ["Uno"], approach: ["Dos"], lobby: [], aliases: [] });
   });
 
   it("los mensajes del lobby van en orden y sin {nombre}", () => {
@@ -24,5 +24,20 @@ describe("frases de los delincuentes", () => {
       "¿Mañana vamos a Medellín?",
     ]);
     expect(DEFAULT_LOBBY_PHRASES).toHaveLength(4);
+  });
+});
+
+describe("alias de los delincuentes en compañía", () => {
+  it("vienen 40 o más de fábrica, sin repetirse", () => {
+    expect(DEFAULT_COOP_ALIASES.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(DEFAULT_COOP_ALIASES).size).toBe(DEFAULT_COOP_ALIASES.length);
+    expect(coopAliases(emptyPhrases())).toEqual(DEFAULT_COOP_ALIASES);
+  });
+
+  it("los de /admin reemplazan a los de fábrica: uno por línea, cortos y sin repetir", () => {
+    const aliases = aliasLines("El Uno\n\nEl Uno\n{nombre} malo\n" + "x".repeat(50));
+    expect(aliases).toEqual(["El Uno", "x".repeat(MAX_ALIAS_LENGTH)]);
+    expect(coopAliases({ ...emptyPhrases(), aliases: ["Solo"] })).toEqual(["Solo"]);
+    expect(sanitizePhrases({ aliases: "A\nB" }).aliases).toEqual(["A", "B"]);
   });
 });

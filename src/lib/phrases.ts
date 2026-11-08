@@ -10,7 +10,33 @@ export interface GamePhrases {
   approach: string[];
   /** Mensajes del presidente en el lobby (globo del radio), en orden. Vacío: los de fábrica. */
   lobby: string[];
+  /** Alias para los delincuentes de más en las partidas en compañía. Vacío: los de fábrica. */
+  aliases: string[];
 }
+
+/** Alias de fábrica para los delincuentes de las partidas en compañía (ficticios, sin repetirse). */
+export const DEFAULT_COOP_ALIASES = [
+  "El Chivo", "La Sombra", "El Mono Fino", "Pata de Cabra", "La Comadreja", "Mano de Seda",
+  "El Ratón Veloz", "La Garrapata", "El Zorro Rojo", "Cara de Papa", "El Calvo Loco", "La Lagartija",
+  "El Burro Mañoso", "Don Chancleta", "La Pulga", "El Sapo Verde", "El Grillo", "La Iguana",
+  "El Cuervo", "Pies Ligeros", "El Bigotes", "La Avispa", "El Pelucas", "Doña Tijera",
+  "El Canguro", "La Ardilla", "El Murciélago", "El Camaleón", "Cachetes", "El Flaco Bandido",
+  "La Liebre", "El Mapache", "El Gallo Fino", "Ojos de Búho", "El Chigüiro", "La Guacamaya",
+  "El Armadillo", "Bolsillos", "El Escurridizo", "El Trompo", "La Tarántula", "El Tucán",
+];
+
+/** Alias en compañía: hasta 30 caracteres, sin «{nombre}». */
+export const MAX_ALIAS_LENGTH = 30;
+
+export function aliasLines(raw: unknown): string[] {
+  return phraseLines(raw)
+    .filter((line) => !line.includes(NAME_TOKEN))
+    .map((line) => line.slice(0, MAX_ALIAS_LENGTH).trim())
+    .filter((line, index, all) => line.length > 0 && all.indexOf(line) === index);
+}
+
+/** Los alias que usa el juego: los de /admin o, si no hay, los de fábrica. */
+export const coopAliases = (phrases: GamePhrases): string[] => (phrases.aliases.length ? phrases.aliases : DEFAULT_COOP_ALIASES);
 
 /** Lo que dice el presidente en el lobby si /admin no escribió nada (los mismos que trae el juego). */
 export const DEFAULT_LOBBY_PHRASES = [
@@ -24,7 +50,7 @@ export const NAME_TOKEN = "{nombre}";
 export const MAX_PHRASES = 60;
 export const MAX_PHRASE_LENGTH = 140;
 
-export const emptyPhrases = (): GamePhrases => ({ capture: [], approach: [], lobby: [] });
+export const emptyPhrases = (): GamePhrases => ({ capture: [], approach: [], lobby: [], aliases: [] });
 
 /** Una frase por línea: sin vacías, sin repetidas, cortas y con un máximo. */
 export function phraseLines(raw: unknown): string[] {
@@ -45,5 +71,6 @@ export function sanitizePhrases(input: unknown): GamePhrases {
     approach: phraseLines(value.approach),
     // En el lobby no hay delincuente: sin «{nombre}».
     lobby: phraseLines(value.lobby).filter((line) => !line.includes(NAME_TOKEN)),
+    aliases: aliasLines(value.aliases),
   };
 }
