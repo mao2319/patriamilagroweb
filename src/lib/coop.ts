@@ -103,6 +103,13 @@ export async function beatRoom(room: string, session: string, joinable: boolean 
   return { ok: true as const, host: String(raw.host), members: members(raw.members) };
 }
 
+/** El anfitrión lleva la sala a otro mapa («Otra misión juntos»). */
+export async function moveRoom(room: string, session: string, mission: string, level: string) {
+  const raw = await rpc("coop_move", { p_room: room, p_session: session, p_mission: mission, p_level: level });
+  if (raw.ok !== true) return { ok: false as const, reason: String(raw.reason ?? "failed") };
+  return { ok: true as const };
+}
+
 export async function leaveRoom(room: string, session: string) {
   await rpc("coop_leave", { p_room: room, p_session: session });
   return { ok: true as const };

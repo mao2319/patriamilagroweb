@@ -1,10 +1,11 @@
-import { BEAT_SECONDS, beatRoom, coopEnabled, identify, joinRoom, leaveRoom, openRoom, realtimeConfig, validLevel } from "@/lib/coop";
+import { BEAT_SECONDS, beatRoom, coopEnabled, identify, joinRoom, leaveRoom, moveRoom, openRoom, realtimeConfig, validLevel } from "@/lib/coop";
 import { rankingEnabled, validId } from "@/lib/ranking";
 
 // Salas para jugar en compañía. Un solo POST con { action }:
 //  open  { session, player?, secret?, country?, mission, level, joinable? } → { room, channel, max, realtime, beat }
 //  join  { session, host, player?, secret?, country? } → { room, channel, mission, level, host, hostName, members, realtime, beat }
 //  beat  { session, room, joinable? } → { host, members }
+//  move  { session, room, mission, level } → { ok }   (el anfitrión: otra misión con los mismos)
 //  leave { session, room } → { ok }
 // La partida va por Supabase Realtime en `channel`; aquí solo se lleva quién está.
 export async function POST(request: Request) {
@@ -33,6 +34,11 @@ export async function POST(request: Request) {
         const joinable = typeof body.joinable === "boolean" ? body.joinable : null;
         const beat = await beatRoom(body.room, body.session, joinable);
         return Response.json(beat, { status: beat.ok ? 200 : 410, headers });
+      }
+      case "move": {
+        if (!validId(body.room) || !validLevel(body.mission) || !validLevel(body.level)) return Response.json({ error: "bad-request" }, { status: 400 });
+        const moved = await moveRoom(body.room, body.session, body.mission, body.level);
+        return Response.json(moved, { status: moved.ok ? 200 : 410, headers });
       }
       case "leave": {
         if (!validId(body.room)) return Response.json({ error: "bad-request" }, { status: 400 });
