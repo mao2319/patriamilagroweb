@@ -152,3 +152,9 @@ export async function signOut(token: unknown): Promise<void> {
   if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return;
   await rest(`account_tokens?token_hash=eq.${digest("token", token)}`, { method: "DELETE" });
 }
+
+/** Cobra (una sola vez) las monedas regaladas a esa cuenta; devuelve cuántas eran. */
+export async function claimCoinGrants(email: string): Promise<number> {
+  const claimed: unknown = await rest("rpc/claim_coin_grants", { method: "POST", body: JSON.stringify({ p_email: email }) });
+  return typeof claimed === "number" && claimed > 0 ? claimed : 0;
+}
