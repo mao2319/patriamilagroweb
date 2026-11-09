@@ -5,12 +5,12 @@ import type { Locale } from "@/i18n/dictionaries";
 // y las palabras con las que la gente busca el juego.
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://patriamilagrogame.com").replace(/\/$/, "");
-export const SITE_NAME = "Firme por la Patria Game";
-export const SHARE_IMAGE = { url: "/brand/escena-personajes.png", width: 1920, height: 1080, alt: "Personajes de Firme por la Patria Game: policías, presidente y sospechosos" };
+export const SITE_NAME = "Patria Milagro Game";
+export const SHARE_IMAGE = { url: "/brand/escena-personajes.png", width: 1920, height: 1080, alt: "Personajes de Patria Milagro Game: policías, presidente y sospechosos" };
 
 export const KEYWORDS = [
-  "Firme por la Patria",
-  "Firme por la Patria Game",
+  "Patria Milagro Game",
+  "PatriaMilagroGame",
   "Patria Milagro",
   "juego gratis",
   "juego en el navegador",
@@ -29,8 +29,8 @@ export const KEYWORDS = [
 
 /** Lo mismo para la versión en inglés. */
 export const KEYWORDS_EN = [
-  "Firme por la Patria",
-  "Firme por la Patria Game",
+  "Patria Milagro Game",
+  "PatriaMilagroGame",
   "free browser game",
   "free online game",
   "cops and robbers game",
@@ -106,7 +106,7 @@ export function structuredData(locale: Locale = "es") {
         "@type": "VideoGame",
         "@id": `${home}#juego`,
         name: SITE_NAME,
-        alternateName: "Firme por la Patria",
+        alternateName: "PatriaMilagroGame",
         url: play,
         image: `${SITE_URL}${SHARE_IMAGE.url}`,
         description: text.description,

@@ -9,7 +9,7 @@ import { findPlayer, hash as secretHash, rest, secretMatches } from "@/lib/ranki
 export const CODE_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
 const RESEND_SECONDS = 45;
-const SENDER = "Firme por la Patria <no-responder@patriamilagrogame.com>";
+const SENDER = "Patria Milagro Game <no-responder@patriamilagrogame.com>";
 
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
 export const cleanEmail = (raw: unknown) => (typeof raw === "string" ? raw.trim().toLowerCase() : "");
@@ -21,10 +21,10 @@ export const accountsEnabled = () => Boolean(process.env.RESEND_API_KEY);
 
 /** El correo con el código, en español (sencillo, se ve bien en cualquier cliente). */
 export function codeEmail(code: string): { subject: string; html: string; text: string } {
-  const subject = `Tu código para Firme por la Patria: ${code}`;
-  const text = `Tu código para conectar tu cuenta en Firme por la Patria Game es ${code}. Vence en ${CODE_MINUTES} minutos. Si no lo pediste, ignora este correo.`;
+  const subject = `Tu código para Patria Milagro Game: ${code}`;
+  const text = `Tu código para conectar tu cuenta en Patria Milagro Game es ${code}. Vence en ${CODE_MINUTES} minutos. Si no lo pediste, ignora este correo.`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;background:#0b1a3a;color:#fff;border-radius:16px">
-<h1 style="margin:0 0 8px;font-size:22px;color:#ffd23f">Firme por la Patria Game</h1>
+<h1 style="margin:0 0 8px;font-size:22px;color:#ffd23f">Patria Milagro Game</h1>
 <p style="font-size:16px">Este es tu código para conectar tu cuenta y guardar tu progreso:</p>
 <p style="font-size:40px;letter-spacing:10px;font-weight:bold;text-align:center;background:#16306b;border-radius:12px;padding:16px;margin:16px 0">${code}</p>
 <p style="font-size:14px;color:#c9d3ea">Vence en ${CODE_MINUTES} minutos. Si no lo pediste, ignora este correo.</p>

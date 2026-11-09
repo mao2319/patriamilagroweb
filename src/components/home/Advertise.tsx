@@ -78,7 +78,7 @@ export default function Advertise({ t }: { t: Dictionary }) {
             <div className="relative w-full rotate-[-2deg] rounded-2xl border-[6px] border-white bg-[repeating-linear-gradient(135deg,#f59e0b_0_18px,#fbbf24_18px_36px)] p-3 shadow-[0_10px_0_rgba(0,0,0,0.35)]">
               <div className="flex aspect-[16/9] flex-col items-center justify-center gap-1 rounded-lg bg-[radial-gradient(ellipse_at_top,#8b5cf6_0%,#3b2a9c_70%)] text-center">
                 <span className="font-display text-4xl uppercase leading-none text-white sm:text-5xl">{ads.billboard}</span>
-                <span className="font-display text-lg text-accent">Firme por la Patria Game</span>
+                <span className="font-display text-lg text-accent">Patria Milagro Game</span>
               </div>
             </div>
             <div className="flex w-2/3 justify-between">

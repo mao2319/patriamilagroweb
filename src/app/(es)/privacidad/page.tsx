@@ -3,14 +3,14 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Política de privacidad",
-  description: "Qué datos usa Firme por la Patria Game, para qué y cómo pedir que se borren.",
+  description: "Qué datos usa Patria Milagro Game, para qué y cómo pedir que se borren.",
   alternates: { canonical: "/privacidad" },
 };
 
 export default function Privacidad() {
   return (
     <LegalPage title="Política de privacidad" updated="23 de octubre de 2026">
-      <p>Esta política explica qué datos usa «Firme por la Patria» y para qué, de acuerdo con la Ley 1581 de 2012 de Colombia.</p>
+      <p>Esta política explica qué datos usa «Patria Milagro Game» y para qué, de acuerdo con la Ley 1581 de 2012 de Colombia.</p>
       <h2>1. Qué datos usamos</h2>
       <ul>
         <li>Tu edad (la que eliges al empezar), para ajustar la experiencia.</li>

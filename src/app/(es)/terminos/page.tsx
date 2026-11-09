@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 
 export const metadata: Metadata = {
   title: "Términos del servicio",
-  description: "Condiciones de uso de Firme por la Patria Game.",
+  description: "Condiciones de uso de Patria Milagro Game.",
   alternates: { canonical: "/terminos" },
 };
 
@@ -11,7 +11,7 @@ export default function Terminos() {
   return (
     <LegalPage title="Términos del servicio" updated="23 de octubre de 2026">
       <p>
-        Estos términos regulan el uso de «Firme por la Patria» (el «juego»), desarrollado por Mauricio Campos. Al tocar «Aceptar» en el
+        Estos términos regulan el uso de «Patria Milagro Game» (el «juego»), desarrollado por Mauricio Campos. Al tocar «Aceptar» en el
         juego confirmas que los leíste y que los aceptas.
       </p>
       <h2>1. El juego</h2>

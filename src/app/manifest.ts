@@ -7,7 +7,7 @@ import { SITE_NAME } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_NAME,
-    short_name: "Firme por la Patria",
+    short_name: "Patria Milagro Game",
     description: "Juego 3D gratis en el navegador: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
     start_url: "/jugar",
     display: "fullscreen",

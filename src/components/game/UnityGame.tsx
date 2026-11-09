@@ -164,7 +164,7 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent, foot
             codeUrl: `${buildUrl}/Build/${BUILD_NAME}.wasm.br${version}`,
             streamingAssetsUrl: `${buildUrl}/StreamingAssets`,
             companyName: "Capital Games",
-            productName: "Firme por la Patria",
+            productName: "Patria Milagro Game",
             productVersion: "0.1",
             // En el celular se limita la resolución: las pantallas de densidad 3
             // obligan a dibujar 9 veces más píxeles que a densidad 1 y el juego se traba.

@@ -38,7 +38,7 @@ export function siteMetadata(locale: Locale): Metadata {
     },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [SHARE_IMAGE.url] },
     // En iPhone, agregado a la pantalla de inicio, abre como app: sin las barras de Safari.
-    appleWebApp: { capable: true, title: "Firme por la Patria", statusBarStyle: "black-translucent" },
+    appleWebApp: { capable: true, title: "Patria Milagro Game", statusBarStyle: "black-translucent" },
     other: { "apple-mobile-web-app-capable": "yes" },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     verification,

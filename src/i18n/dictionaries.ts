@@ -16,15 +16,15 @@ const es = {
     en: "English",
   },
   meta: {
-    title: "Firme por la Patria Game — Demo web",
+    title: "Patria Milagro Game — Demo web",
     description: "Elige tu mapa y tu misión, persigue y captura a los sospechosos en una aventura por una Colombia ficticia. Juega gratis en tu navegador.",
-    shareImageAlt: "Personajes de Firme por la Patria Game: policías, presidente y sospechosos",
+    shareImageAlt: "Personajes de Patria Milagro Game: policías, presidente y sospechosos",
     playTitle: "Jugar gratis",
     playDescription:
-      "Juega gratis Firme por la Patria en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
+      "Juega gratis Patria Milagro Game en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
   },
   home: {
-    title: "Firme por la Patria Game",
+    title: "Patria Milagro Game",
     lead: "Elige tu mapa y tu misión por las ciudades de Colombia: sigue las pistas, esquiva las trampas y captura a los delincuentes antes de que se acabe el tiempo.",
     play: "Jugar gratis",
     seeMissions: "Ver misiones",
@@ -56,8 +56,8 @@ const es = {
       ],
       cta: "Quiero pautar",
       email: "Escribir por correo",
-      whatsappMessage: "¡Hola, Mauricio! Quiero pautar mi marca dentro de Firme por la Patria Game.",
-      emailSubject: "Pauta con Capital Games Colombia en Firme por la Patria Game",
+      whatsappMessage: "¡Hola, Mauricio! Quiero pautar mi marca dentro de Patria Milagro Game.",
+      emailSubject: "Pauta con Capital Games Colombia en Patria Milagro Game",
       form: {
         title: "Pide tu presupuesto",
         company: "Nombre de la empresa",
@@ -79,7 +79,7 @@ const es = {
         },
         // El mensaje que llega por WhatsApp con la solicitud.
         request: {
-          intro: "¡Hola, Mauricio! Quiero pautar con {studio} en Firme por la Patria Game y recibir un presupuesto.",
+          intro: "¡Hola, Mauricio! Quiero pautar con {studio} en Patria Milagro Game y recibir un presupuesto.",
           company: "Empresa",
           city: "Ciudad",
           logo: "Logo",
@@ -97,7 +97,7 @@ const es = {
     retry: "Intentar de nuevo",
     unsupported: "Tu navegador o dispositivo no puede ejecutar el juego web (necesita WebGL 2). Prueba con Chrome, Edge, Firefox o Safari actualizados, o espera la versión para iPhone y Android.",
     rotate: "Gira tu teléfono para jugar en horizontal.",
-    canvasLabel: "Juego Firme por la Patria",
+    canvasLabel: "Juego Patria Milagro Game",
     focusHint: "Haz clic en el juego para usar el teclado y el ratón. Un toque de Shift o C para correr.",
     fullscreen: "Pantalla completa",
     fullscreenTap: "Jugar en pantalla completa",
@@ -125,7 +125,7 @@ const es = {
     creatorLabel: "Creador del juego",
     emailLabel: "Correo",
     whatsappLabel: "WhatsApp",
-    whatsappMessage: "¡Hola, Mauricio! Vi Firme por la Patria Game y quiero más información.",
+    whatsappMessage: "¡Hola, Mauricio! Vi Patria Milagro Game y quiero más información.",
   },
 };
 
@@ -140,15 +140,15 @@ const en: Dictionary = {
     en: "English",
   },
   meta: {
-    title: "Firme por la Patria Game — Web demo",
+    title: "Patria Milagro Game — Web demo",
     description: "Pick your map and mission, chase and catch the suspects in an adventure through a fictional Colombia. Play free in your browser.",
-    shareImageAlt: "Characters of Firme por la Patria Game: police officers, the president and suspects",
+    shareImageAlt: "Characters of Patria Milagro Game: police officers, the president and suspects",
     playTitle: "Play free",
     playDescription:
-      "Play Firme por la Patria free in your browser, on desktop or mobile: chase and catch the suspects in Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta.",
+      "Play Patria Milagro Game free in your browser, on desktop or mobile: chase and catch the suspects in Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta.",
   },
   home: {
-    title: "Firme por la Patria Game",
+    title: "Patria Milagro Game",
     lead: "Pick your map and your mission across the cities of Colombia: follow the clues, dodge the traps and catch the criminals before time runs out.",
     play: "Play free",
     seeMissions: "See missions",
@@ -180,8 +180,8 @@ const en: Dictionary = {
       ],
       cta: "I want to advertise",
       email: "Write by email",
-      whatsappMessage: "Hi Mauricio! I want to advertise my brand inside Firme por la Patria Game.",
-      emailSubject: "Advertising with Capital Games Colombia in Firme por la Patria Game",
+      whatsappMessage: "Hi Mauricio! I want to advertise my brand inside Patria Milagro Game.",
+      emailSubject: "Advertising with Capital Games Colombia in Patria Milagro Game",
       form: {
         title: "Get a quote",
         company: "Company name",
@@ -202,7 +202,7 @@ const en: Dictionary = {
           tooMany: "We've already received several requests from here. Write to us directly on WhatsApp.",
         },
         request: {
-          intro: "Hi Mauricio! I want to advertise with {studio} in Firme por la Patria Game and get a quote.",
+          intro: "Hi Mauricio! I want to advertise with {studio} in Patria Milagro Game and get a quote.",
           company: "Company",
           city: "City",
           logo: "Logo",
@@ -220,7 +220,7 @@ const en: Dictionary = {
     retry: "Try again",
     unsupported: "Your browser or device can't run the web game (it needs WebGL 2). Try an up-to-date Chrome, Edge, Firefox or Safari, or wait for the iPhone and Android version.",
     rotate: "Turn your phone to play in landscape.",
-    canvasLabel: "Firme por la Patria game",
+    canvasLabel: "Patria Milagro Game",
     focusHint: "Click the game to use the keyboard and mouse. Tap Shift or C once to run.",
     fullscreen: "Full screen",
     fullscreenTap: "Play in full screen",
@@ -248,7 +248,7 @@ const en: Dictionary = {
     creatorLabel: "Game creator",
     emailLabel: "Email",
     whatsappLabel: "WhatsApp",
-    whatsappMessage: "Hi Mauricio! I saw Firme por la Patria Game and would like more information.",
+    whatsappMessage: "Hi Mauricio! I saw Patria Milagro Game and would like more information.",
   },
 };
 

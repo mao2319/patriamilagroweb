@@ -1,4 +1,4 @@
-# Firme por la Patria Game
+# Patria Milagro Game
 
 > Juego 3D gratis que se juega en el navegador, en computador o celular, sin instalar nada. Eliges un mapa y una misión en una de diez ciudades de Colombia, sigues las pistas y persigues y capturas a los sospechosos. También puedes manejar carros, motos, helicópteros y aviones. Lo hace Capital Games Colombia.
 
@@ -33,7 +33,7 @@
 
 ## In English
 
-Firme por la Patria Game is a free 3D game that runs in the browser, on desktop or mobile, with nothing to install. You pick a map and a mission in one of ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta), follow the clues, and chase and catch the suspects. You can also drive cars, motorbikes, helicopters and planes. Made by Capital Games Colombia.
+Patria Milagro Game is a free 3D game that runs in the browser, on desktop or mobile, with nothing to install. You pick a map and a mission in one of ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta), follow the clues, and chase and catch the suspects. You can also drive cars, motorbikes, helicopters and planes. Made by Capital Games Colombia.
 
 - English home: https://patriamilagrogame.com/en
 - Play free in English: https://patriamilagrogame.com/en/play
