@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_NAME } from "@/lib/site";
 
 // Manifiesto web: nombre, colores e ícono cuando se agrega el sitio a la pantalla de
-// inicio. Instalado, abre directo el juego a pantalla completa y en horizontal: sin
+// inicio. Instalado, abre directo el juego a pantalla completa (horizontal o vertical): sin
 // pestañas, buscador ni barras del navegador (en iPhone es la única forma de quitarlas).
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/jugar",
     display: "fullscreen",
     display_override: ["fullscreen", "standalone"],
-    orientation: "landscape",
+    orientation: "any",
     background_color: "#0b1f3a",
     theme_color: "#0b1f3a",
     lang: "es-CO",

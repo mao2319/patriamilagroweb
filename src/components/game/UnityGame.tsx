@@ -61,10 +61,10 @@ const installHintSeen = () => {
 };
 
 type FullscreenElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
-type LockableOrientation = ScreenOrientation & { lock?: (orientation: string) => Promise<void> };
 
 /**
- * Pone el marco del juego en pantalla completa y, en el celular, en horizontal.
+ * Pone el marco del juego en pantalla completa. No fija la orientación: el juego
+ * se juega en horizontal o en vertical (se reacomoda al girar el celular).
  * Devuelve false si el navegador no tiene pantalla completa para elementos
  * (Safari en iPhone): entonces el juego se expande a toda la ventana.
  */
@@ -75,11 +75,6 @@ async function enterFullscreen(frame: FullscreenElement): Promise<boolean> {
     else return false;
   } catch {
     return false;
-  }
-  try {
-    await (screen.orientation as LockableOrientation | undefined)?.lock?.("landscape");
-  } catch {
-    // Algunos navegadores no dejan fijar la orientación: el aviso de girar el teléfono sigue.
   }
   return true;
 }
@@ -238,14 +233,12 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent, foot
     return () => frame.removeEventListener("pointerup", onTouch);
   }, [scene, touch, status, expanded, fullscreen]);
 
-  // Con pantalla completa ya puesta (por ejemplo desde el lobby), al empezar una
-  // partida el juego se fija en horizontal solo, sin pedir que se gire el celular;
-  // al volver al lobby se suelta (ahí se puede ver vertical).
+  // El lobby y las partidas se ven en horizontal o en vertical: si quedó fijada la
+  // orientación (de una versión anterior), se suelta.
   useEffect(() => {
     if (!touch || status !== "ready" || !document.fullscreenElement) return;
-    const orientation = screen.orientation as (LockableOrientation & { unlock?: () => void }) | undefined;
-    if (scene === "level") orientation?.lock?.("landscape").catch(() => undefined);
-    else orientation?.unlock?.();
+    const orientation = screen.orientation as (ScreenOrientation & { unlock?: () => void }) | undefined;
+    orientation?.unlock?.();
   }, [scene, touch, status]);
 
   // Expandido, la página no se desplaza por detrás.
@@ -265,12 +258,10 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent, foot
         ref={frameRef}
         className={
           expanded
-            ? // Respeta la muesca y la barra de inicio del iPhone acostado (los controles no quedan debajo).
-              "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]"
-            : `relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none ${
-                // El lobby se puede ver en vertical en el celular: el marco ocupa la pantalla.
-                scene === "lobby" ? "pointer-coarse:portrait:aspect-auto pointer-coarse:portrait:h-[100svh]" : ""
-              }`
+            ? // Respeta la muesca y la barra de inicio del iPhone, acostado o de pie (los controles no quedan debajo).
+              "fixed inset-0 z-50 h-[100dvh] w-screen overflow-hidden bg-black pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)]"
+            : // En el celular vertical (lobby y partidas) el marco ocupa la pantalla.
+              "relative aspect-video max-h-[100svh] w-full overflow-hidden rounded-2xl bg-black [&:fullscreen]:aspect-auto [&:fullscreen]:max-h-none [&:fullscreen]:rounded-none pointer-coarse:portrait:aspect-auto pointer-coarse:portrait:h-[100svh]"
         }
       >
         {supported && (
@@ -342,12 +333,6 @@ export default function UnityGame({ t, buildUrl, buildVersion, onGameEvent, foot
           </div>
         )}
 
-        {/* Jugando, en el celular el juego va en horizontal (el lobby se puede ver vertical). */}
-        {scene === "level" && (
-          <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-background/95 p-6 text-center text-lg font-semibold pointer-coarse:portrait:flex">
-            {t.play.rotate}
-          </div>
-        )}
       </div>
 
       {/* Una sola línea bajo el juego: título, ayuda, volver al inicio y pantalla completa. */}
