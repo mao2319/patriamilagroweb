@@ -17,7 +17,7 @@ export default function Terminos() {
       <h2>1. El juego</h2>
       <p>
         Es un juego de ficción. Los personajes, los sospechosos, los alias y los hechos son inventados y cualquier parecido con personas
-        reales es coincidencia. La versión web es una demo gratuita con contenido limitado.
+        reales es coincidencia. La versión web es gratuita.
       </p>
       <h2>2. Edad</h2>
       <p>

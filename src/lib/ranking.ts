@@ -180,6 +180,70 @@ export async function getRanking(scope: Scope, country: string | null, playerId:
   return { scope, country, top: rows, me };
 }
 
+// ── Ranking por ciudad ──
+
+const LEVEL = /^[a-z0-9_]{3,64}$/;
+export const validLevel = (level: unknown): level is string => typeof level === "string" && LEVEL.test(level);
+
+export interface CityRankRow {
+  rank: number;
+  name: string;
+  country: string | null;
+  countryName: string;
+  /** Misiones completadas en ese mapa. */
+  missions: number;
+  /** Mejor tiempo al completar ese mapa, en segundos (0 si no lo ha completado). */
+  bestTime: number;
+  best: number;
+  /** Puesto entre los jugadores de su país (0 si no se sabe su país). */
+  national: number;
+  me: boolean;
+  online: boolean;
+}
+
+/** El ranking de un mapa, el mejor de la semana ahí y el puesto del jugador. */
+export async function getCityRanking(level: string, playerId: string | null, limit = 50) {
+  const rows: {
+    rank: number;
+    player_id: string;
+    name: string;
+    country: string | null;
+    missions: number;
+    best_time: number | null;
+    best: number;
+    national_rank: number | null;
+    online: boolean;
+  }[] = await rest("rpc/city_leaderboard", { method: "POST", body: JSON.stringify({ p_level: level, p_limit: limit }) });
+  const week: { name: string; country: string | null; best: number; missions: number; best_time: number | null }[] = await rest("rpc/city_week_best", {
+    method: "POST",
+    body: JSON.stringify({ p_level: level }),
+  });
+  let me: { rank: number; best: number; missions: number; bestTime: number } | null = null;
+  if (playerId) {
+    const mine: { rank: number; best: number; missions: number; best_time: number | null }[] = await rest("rpc/city_player_rank", {
+      method: "POST",
+      body: JSON.stringify({ p_level: level, p_player: playerId }),
+    });
+    if (mine[0]) me = { rank: Number(mine[0].rank), best: mine[0].best, missions: mine[0].missions, bestTime: Number(mine[0].best_time ?? 0) };
+  }
+  const top: CityRankRow[] = rows.map((row) => ({
+    rank: Number(row.rank),
+    name: row.name,
+    country: row.country,
+    countryName: row.country ? countryName(row.country) : "",
+    missions: row.missions,
+    bestTime: Number(row.best_time ?? 0),
+    best: row.best,
+    national: Number(row.national_rank ?? 0),
+    me: row.player_id === playerId,
+    online: row.online === true,
+  }));
+  const best = week[0]
+    ? { name: week[0].name, country: week[0].country, countryName: week[0].country ? countryName(week[0].country) : "", best: week[0].best, missions: week[0].missions, bestTime: Number(week[0].best_time ?? 0) }
+    : null;
+  return { level, top, me, week: best };
+}
+
 // ── En línea y visualizaciones ──
 
 /**

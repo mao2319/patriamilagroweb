@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_COOP_ALIASES, DEFAULT_LOBBY_PHRASES, MAX_ALIAS_LENGTH, MAX_PHRASE_LENGTH, MAX_PHRASES, aliasLines, coopAliases, emptyPhrases, phraseLines, sanitizePhrases } from "@/lib/phrases";
+import { DEFAULT_COOP_ALIASES, DEFAULT_INVITE_PHRASES, DEFAULT_LOBBY_PHRASES, MAX_ALIAS_LENGTH, MAX_PHRASE_LENGTH, MAX_PHRASES, aliasLines, coopAliases, emptyPhrases, inviteMessages, phraseLines, sanitizePhrases } from "@/lib/phrases";
 
 describe("frases de los delincuentes", () => {
   it("una por línea, sin vacías ni repetidas", () => {
@@ -14,8 +14,8 @@ describe("frases de los delincuentes", () => {
   it("guarda un máximo y tolera datos raros", () => {
     const many = Array.from({ length: 100 }, (_, i) => `Frase ${i}`).join("\n");
     expect(phraseLines(many)).toHaveLength(MAX_PHRASES);
-    expect(sanitizePhrases(null)).toEqual({ capture: [], approach: [], lobby: [], aliases: [] });
-    expect(sanitizePhrases({ capture: ["Uno", 3], approach: "Dos" })).toEqual({ capture: ["Uno"], approach: ["Dos"], lobby: [], aliases: [] });
+    expect(sanitizePhrases(null)).toEqual({ capture: [], approach: [], lobby: [], aliases: [], invite: [] });
+    expect(sanitizePhrases({ capture: ["Uno", 3], approach: "Dos" })).toEqual({ capture: ["Uno"], approach: ["Dos"], lobby: [], aliases: [], invite: [] });
   });
 
   it("los mensajes del lobby van en orden y sin {nombre}", () => {
@@ -39,5 +39,13 @@ describe("alias de los delincuentes en compañía", () => {
     expect(aliases).toEqual(["El Uno", "x".repeat(MAX_ALIAS_LENGTH)]);
     expect(coopAliases({ ...emptyPhrases(), aliases: ["Solo"] })).toEqual(["Solo"]);
     expect(sanitizePhrases({ aliases: "A\nB" }).aliases).toEqual(["A", "B"]);
+  });
+
+  it("los mensajes para retar a un amigo: los del admin o los de fábrica, sin {nombre}", () => {
+    const phrases = sanitizePhrases({ invite: "¿Tienes miedo de jugar?\n¡Hola, {nombre}!\n¡Te veo la cara de miedo que tienes!" });
+    expect(phrases.invite).toEqual(["¿Tienes miedo de jugar?", "¡Te veo la cara de miedo que tienes!"]);
+    expect(inviteMessages(phrases)).toEqual(phrases.invite);
+    expect(inviteMessages(emptyPhrases())).toEqual(DEFAULT_INVITE_PHRASES);
+    expect(DEFAULT_INVITE_PHRASES).toContain("¿Tienes miedo de jugar?");
   });
 });

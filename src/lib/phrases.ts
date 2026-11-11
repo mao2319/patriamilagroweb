@@ -12,7 +12,23 @@ export interface GamePhrases {
   lobby: string[];
   /** Alias para los delincuentes de más en las partidas en compañía. Vacío: los de fábrica. */
   aliases: string[];
+  /** Mensajes para retar a un amigo (sale uno al azar cada vez). Vacío: los de fábrica. */
+  invite: string[];
 }
+
+/** Mensajes de fábrica para retar a un amigo (uno al azar en cada invitación). */
+export const DEFAULT_INVITE_PHRASES = [
+  "¿Tienes miedo de jugar?",
+  "¡Te veo la cara de miedo que tienes!",
+  "¿Te atreves a superarme?",
+  "Apuesto a que no capturas más delincuentes que yo.",
+];
+
+/** Los mensajes para invitar que usa el juego: los de /admin o, si no hay, los de fábrica. */
+export const inviteMessages = (phrases: GamePhrases): string[] => (phrases.invite.length ? phrases.invite : DEFAULT_INVITE_PHRASES);
+
+/** Mensajes para invitar: sin «{nombre}» (no hay delincuente). */
+export const inviteLines = (raw: unknown): string[] => phraseLines(raw).filter((line) => !line.includes(NAME_TOKEN));
 
 /** Alias de fábrica para los delincuentes de las partidas en compañía (ficticios, sin repetirse). */
 export const DEFAULT_COOP_ALIASES = [
@@ -50,7 +66,7 @@ export const NAME_TOKEN = "{nombre}";
 export const MAX_PHRASES = 60;
 export const MAX_PHRASE_LENGTH = 140;
 
-export const emptyPhrases = (): GamePhrases => ({ capture: [], approach: [], lobby: [], aliases: [] });
+export const emptyPhrases = (): GamePhrases => ({ capture: [], approach: [], lobby: [], aliases: [], invite: [] });
 
 /** Una frase por línea: sin vacías, sin repetidas, cortas y con un máximo. */
 export function phraseLines(raw: unknown): string[] {
@@ -72,5 +88,6 @@ export function sanitizePhrases(input: unknown): GamePhrases {
     // En el lobby no hay delincuente: sin «{nombre}».
     lobby: phraseLines(value.lobby).filter((line) => !line.includes(NAME_TOKEN)),
     aliases: aliasLines(value.aliases),
+    invite: inviteLines(value.invite),
   };
 }

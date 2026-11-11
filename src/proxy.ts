@@ -12,6 +12,8 @@ export function proxy(request: NextRequest) {
   const target = ENGLISH[request.nextUrl.pathname];
   if (!target) return;
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
+  // En Colombia el juego va en español, aunque el navegador esté en inglés (si no se eligió otro).
+  if (!isLocale(chosen) && request.headers.get("x-vercel-ip-country") === "CO") return;
   const locale = isLocale(chosen) ? chosen : pickLocale(request.headers.get("accept-language"));
   if (locale !== "en") return;
   const url = request.nextUrl.clone();
