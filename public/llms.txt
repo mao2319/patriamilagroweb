@@ -1,6 +1,6 @@
 # Patria Milagro Game
 
-> Juego 3D gratis que se juega en el navegador, en computador o celular, sin instalar nada. Eliges un mapa y una misión en una de diez ciudades de Colombia, sigues las pistas y persigues y capturas a los sospechosos. También puedes manejar carros, motos, helicópteros y aviones. Lo hace Capital Games Colombia.
+> Juego 3D gratis que se juega en el navegador, en computador o celular, sin instalar nada. Eliges un mapa y una misión en una de doce ciudades de Colombia, sigues las pistas y persigues y capturas a los sospechosos. También puedes manejar carros, motos, helicópteros y aviones. Lo hace Capital Games Colombia.
 
 - Sitio oficial: https://patriamilagrogame.com
 - Jugar gratis: https://patriamilagrogame.com/jugar
@@ -11,7 +11,9 @@
 
 ## Qué se hace en el juego
 
-- Misiones por ciudad: Bogotá (con Monserrate y TransMilenio), Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.
+- Misiones por ciudad: Bogotá (con Monserrate y TransMilenio), Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral (Tolima) y Bucaramanga.
+- Sitios reales para recorrer: Monserrate con su teleférico (Bogotá), la Comuna 13, el río Medellín, Guatapé con la Piedra del Peñol y el aeropuerto de Rionegro (Medellín), Cristo Rey con teleférico (Cali), La Popa y el Castillo de San Felipe (Cartagena), el Cañón del Chicamocha con su teleférico y el Santísimo (Bucaramanga), el Monumento a los Presidentes (Chaparral) y un aeropuerto en cada ciudad.
+- El minimapa señala hacia dónde quedan los sitios de las afueras (aeropuertos, teleféricos, Guatapé) y a qué distancia.
 - Persecuciones a pie y en vehículos, capturas, rehenes y pistas.
 - Vestidor para personalizar al personaje (ropa de hombre y de mujer), armas y accesorios.
 - Ranking semanal, global y por país. Muestra quién está jugando en este momento.
@@ -33,7 +35,7 @@
 
 ## In English
 
-Patria Milagro Game is a free 3D game that runs in the browser, on desktop or mobile, with nothing to install. You pick a map and a mission in one of ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta), follow the clues, and chase and catch the suspects. You can also drive cars, motorbikes, helicopters and planes. Made by Capital Games Colombia.
+Patria Milagro Game is a free 3D game that runs in the browser, on desktop or mobile, with nothing to install. You pick a map and a mission in one of twelve Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral and Bucaramanga), follow the clues, and chase and catch the suspects. You can also drive cars, motorbikes, helicopters and planes. Made by Capital Games Colombia.
 
 - English home: https://patriamilagrogame.com/en
 - Play free in English: https://patriamilagrogame.com/en/play

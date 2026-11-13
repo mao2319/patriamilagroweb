@@ -21,7 +21,7 @@ const es = {
     shareImageAlt: "Personajes de Patria Milagro Game: policías, presidente y sospechosos",
     playTitle: "Jugar gratis",
     playDescription:
-      "Juega gratis Patria Milagro Game en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
+      "Juega gratis Patria Milagro Game en tu navegador, en computador o celular: persigue y captura a los sospechosos en Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral y Bucaramanga.",
   },
   home: {
     title: "Patria Milagro Game",
@@ -29,7 +29,7 @@ const es = {
     play: "Jugar gratis",
     seeMissions: "Ver misiones",
     missionsTitle: "Elige tu misión",
-    missionsLead: "Cada ciudad es un mapa con su propia misión: Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena y Santa Marta.",
+    missionsLead: "Cada ciudad es un mapa con su propia misión: Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral y Bucaramanga.",
     missionReady: "Disponible",
     missionSoon: "Próximamente",
     missionPlay: "Jugar esta misión",
@@ -46,7 +46,7 @@ const es = {
       eyebrow: "Para marcas y negocios",
       byCompany: "Una propuesta de",
       title: "Pauta con nosotros dentro del juego",
-      lead: "Pon tu marca en las calles de las diez ciudades del juego: los jugadores la ven mientras persiguen sospechosos, manejan y recorren cada mapa.",
+      lead: "Pon tu marca en las calles de las doce ciudades del juego: los jugadores la ven mientras persiguen sospechosos, manejan y recorren cada mapa.",
       billboard: "Tu marca aquí",
       formats: [
         { title: "Vallas y pantallas", text: "En edificios, plazas y avenidas de los mapas, a la vista en cada persecución." },
@@ -145,7 +145,7 @@ const en: Dictionary = {
     shareImageAlt: "Characters of Patria Milagro Game: police officers, the president and suspects",
     playTitle: "Play free",
     playDescription:
-      "Play Patria Milagro Game free in your browser, on desktop or mobile: chase and catch the suspects in Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta.",
+      "Play Patria Milagro Game free in your browser, on desktop or mobile: chase and catch the suspects in Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral and Bucaramanga.",
   },
   home: {
     title: "Patria Milagro Game",
@@ -153,7 +153,7 @@ const en: Dictionary = {
     play: "Play free",
     seeMissions: "See missions",
     missionsTitle: "Choose your mission",
-    missionsLead: "Each city is a map with its own mission: Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena and Santa Marta.",
+    missionsLead: "Each city is a map with its own mission: Bogotá, Medellín, Barranquilla, Cali, Cúcuta, Ibagué, Pereira, San Andrés, Cartagena, Santa Marta, Chaparral and Bucaramanga.",
     missionReady: "Available",
     missionSoon: "Coming soon",
     missionPlay: "Play this mission",
@@ -170,7 +170,7 @@ const en: Dictionary = {
       eyebrow: "For brands and businesses",
       byCompany: "Brought to you by",
       title: "Advertise with us inside the game",
-      lead: "Put your brand on the streets of the game's ten cities: players see it while they chase suspects, drive and explore every map.",
+      lead: "Put your brand on the streets of the game's twelve cities: players see it while they chase suspects, drive and explore every map.",
       billboard: "Your brand here",
       formats: [
         { title: "Billboards and screens", text: "On buildings, squares and avenues of the maps, in sight during every chase." },

@@ -3,10 +3,10 @@ import { DEFAULT_MISSIONS, mergeMissions, sanitizeOverride } from "@/lib/mission
 import { sanitizeMusic } from "@/lib/music";
 
 describe("misiones", () => {
-  it("trae las diez ciudades jugables, cada una con su nivel", () => {
+  it("trae las doce ciudades jugables, cada una con su nivel", () => {
     const missions = mergeMissions({});
-    expect(missions.map((m) => m.id)).toEqual(["bogota", "medellin", "barranquilla", "cali", "cucuta", "ibague", "pereira", "san_andres", "cartagena", "santa_marta"]);
-    expect(missions).toHaveLength(10);
+    expect(missions.map((m) => m.id)).toEqual(["bogota", "medellin", "barranquilla", "cali", "cucuta", "ibague", "pereira", "san_andres", "cartagena", "santa_marta", "chaparral", "bucaramanga"]);
+    expect(missions).toHaveLength(12);
     expect(missions.every((m) => m.status === "playable" && Boolean(m.levelId))).toBe(true);
   });
 

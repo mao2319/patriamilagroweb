@@ -57,6 +57,7 @@ export const AD_CITIES = [
   "Pereira",
   "Manizales",
   "Ibagué",
+  "Chaparral",
   "Santa Marta",
   "San Andrés",
   "Villavicencio",

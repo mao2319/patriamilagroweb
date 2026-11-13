@@ -21,7 +21,12 @@ export const KEYWORDS = [
   "Medellín",
   "Barranquilla",
   "Cali",
+  "Cartagena",
+  "Bucaramanga",
+  "Chaparral Tolima",
   "Colombia",
+  "juego de Colombia en 3D",
+  "juego para celular sin descargar",
   "juego para jugar gratis online",
   "juego web 3D",
   "Capital Games Colombia",
@@ -40,7 +45,10 @@ export const KEYWORDS_EN = [
   "Bogotá",
   "Medellín",
   "Cartagena",
+  "Bucaramanga",
+  "Colombia",
   "3D web game",
+  "mobile browser game",
   "play without downloading",
   "Capital Games Colombia",
 ];
@@ -49,14 +57,14 @@ export const KEYWORDS_EN = [
 const GAME_TEXT: Record<Locale, { description: string; genre: string[]; platforms: string[]; country: string }> = {
   es: {
     description:
-      "Juego 3D gratis en el navegador: elige tu mapa y tu misión en diez ciudades de Colombia (Bogotá, Medellín, Barranquilla, Cali, Cartagena y más), sigue las pistas, persigue y captura a los sospechosos, maneja carros, motos, helicópteros y aviones.",
+      "Juego 3D gratis en el navegador: elige tu mapa y tu misión en doce ciudades de Colombia (Bogotá, Medellín, Barranquilla, Cali, Cartagena y más), sigue las pistas, persigue y captura a los sospechosos, maneja carros, motos, helicópteros y aviones.",
     genre: ["Acción", "Aventura", "Persecución"],
     platforms: ["Navegador web", "iOS", "Android", "Roblox"],
     country: "Colombia",
   },
   en: {
     description:
-      "Free 3D browser game: pick your map and mission in ten Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cartagena and more), follow the clues, chase and catch the suspects, and drive cars, motorbikes, helicopters and planes.",
+      "Free 3D browser game: pick your map and mission in twelve Colombian cities (Bogotá, Medellín, Barranquilla, Cali, Cartagena and more), follow the clues, chase and catch the suspects, and drive cars, motorbikes, helicopters and planes.",
     genre: ["Action", "Adventure", "Chase"],
     platforms: ["Web browser", "iOS", "Android", "Roblox"],
     country: "Colombia",
@@ -114,7 +122,7 @@ export function structuredData(locale: Locale = "es") {
         gamePlatform: text.platforms,
         applicationCategory: "Game",
         operatingSystem: "Web, iOS, Android",
-        playMode: "SinglePlayer",
+        playMode: ["SinglePlayer", "CoOp"],
         inLanguage: english ? "en" : "es",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: english ? "USD" : "COP", availability: "https://schema.org/InStock", url: play },

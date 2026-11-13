@@ -22,6 +22,10 @@ const AI_AND_SEARCH = [
   "YandexBot",
   "CCBot",
   "Meta-ExternalAgent",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "Google-CloudVertexBot",
 ];
 
 const PRIVATE = ["/admin", "/api/"];
