@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
         { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" },
       ],
     });
+    // Con la huella de la build en la dirección (?v=…, ver unityBuildVersion) el
+    // archivo no cambia: se guarda un mes. Va de último para mandar sobre lo de arriba.
+    const versioned = {
+      source: "/unity/Build/:file*",
+      has: [{ type: "query" as const, key: "v" }],
+      headers: [{ key: "Cache-Control", value: "public, max-age=2592000, immutable" }],
+    };
     return [
       brotli(".wasm.br", "application/wasm"),
       brotli(".framework.js.br", "application/javascript"),
@@ -23,6 +30,7 @@ const nextConfig: NextConfig = {
         source: `${build}.loader.js`,
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }],
       },
+      versioned,
     ];
   },
   // El dominio del juego es patriamilagrogame.com: quien entra por la dirección

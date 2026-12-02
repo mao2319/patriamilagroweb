@@ -1,10 +1,11 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { credentialsMatch, endSession, isAdmin, startSession } from "@/lib/adminSession";
 import { MAX_AD_SPACES, newAdId, sanitizeAd } from "@/lib/ads";
 import { cleanTrackName } from "@/lib/music";
 import {
+  CONTENT_TAG,
   addMusicTrack,
   canSaveMissions,
   clearSplash,
@@ -67,6 +68,7 @@ export async function updateMission(_: FormState, form: FormData): Promise<FormS
     change.photoUrl = await replacePhoto(id, photo, current.photoUrl);
   }
   await saveMission(id, change);
+  updateTag(CONTENT_TAG);
   refresh();
   return {
     ok: true,
@@ -150,6 +152,7 @@ export async function updateHome(_: FormState, form: FormData): Promise<FormStat
     hero = image;
   }
   await saveHome(String(form.get("lead") ?? ""), String(form.get("leadEn") ?? ""), hero, form.get("resetHero") === "1");
+  updateTag(CONTENT_TAG);
   refresh();
   return { ok: true, message: "Guardado. El home ya muestra los cambios." };
 }

@@ -1,16 +1,20 @@
 import type { MetadataRoute } from "next";
+import { CITIES } from "@/lib/cities";
+import { PATHS, cityPaths, type LocalePaths } from "@/lib/routes";
 import { SITE_URL } from "@/lib/site";
 
-// Las páginas públicas del sitio, para que los buscadores las encuentren.
-export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+// Las páginas públicas del sitio. Sin lastModified: con la fecha de cada lectura
+// los buscadores dejan de creerle.
+const both = (paths: LocalePaths): MetadataRoute.Sitemap => {
+  const es = `${SITE_URL}${paths.es}`;
+  const en = `${SITE_URL}${paths.en}`;
+  const alternates = { languages: { "es-CO": es, en, "x-default": es } };
   return [
-    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "weekly", priority: 1, alternates: { languages: { "es-CO": `${SITE_URL}/`, en: `${SITE_URL}/en` } } },
-    { url: `${SITE_URL}/en`, lastModified: now, changeFrequency: "weekly", priority: 0.9, alternates: { languages: { "es-CO": `${SITE_URL}/`, en: `${SITE_URL}/en` } } },
-    { url: `${SITE_URL}/jugar`, lastModified: now, changeFrequency: "weekly", priority: 0.9, alternates: { languages: { "es-CO": `${SITE_URL}/jugar`, en: `${SITE_URL}/en/play` } } },
-    { url: `${SITE_URL}/en/play`, lastModified: now, changeFrequency: "weekly", priority: 0.8, alternates: { languages: { "es-CO": `${SITE_URL}/jugar`, en: `${SITE_URL}/en/play` } } },
-    { url: `${SITE_URL}/llms.txt`, lastModified: now, changeFrequency: "monthly", priority: 0.3 },
-    { url: `${SITE_URL}/privacidad`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
-    { url: `${SITE_URL}/terminos`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: es, alternates },
+    { url: en, alternates },
   ];
+};
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [...Object.values(PATHS).flatMap(both), ...CITIES.flatMap((city) => both(cityPaths(city.slug))), { url: `${SITE_URL}/privacidad` }, { url: `${SITE_URL}/terminos` }];
 }

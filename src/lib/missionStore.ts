@@ -1,4 +1,5 @@
 import { del, head, put } from "@vercel/blob";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { mergeMissions, type Mission, type MissionOverride } from "@/lib/missions";
 import { activeSeason, sanitizeSeasons, type SeasonId, type SeasonSettings } from "@/lib/seasons";
@@ -58,10 +59,14 @@ export const canSaveMissions = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 const isBlobUrl = (value: unknown): value is string => typeof value === "string" && /^https:\/\/[^/]+\.blob\.vercel-storage\.com\//.test(value);
 
 async function readData(): Promise<StoredData> {
-  const empty: StoredData = { music: [], missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
   // Siempre la versión actual (lo último que se guardó en /admin). Va antes de
   // todo: sin el Blob configurado la página tampoco se arma en el build (usa la fecha de hoy).
   await connection();
+  return fetchData();
+}
+
+async function fetchData(): Promise<StoredData> {
+  const empty: StoredData = { music: [], missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
   if (!canSaveMissions()) return empty;
   try {
     const blob = await head(DATA_PATH);
@@ -97,6 +102,22 @@ async function writeData(data: StoredData) {
     allowOverwrite: true,
     cacheControlMaxAge: 60,
   });
+}
+
+/** Etiqueta de caché de lo público del sitio: /admin la vence al guardar. */
+export const CONTENT_TAG = "game-content";
+
+/**
+ * Lo que muestran las páginas (misiones y portada), en caché: va en el HTML de
+ * una vez, sin repetir primero lo de fábrica. Se renueva cada minuto o al
+ * guardar en /admin. El juego sigue leyendo lo último por /api/missions.
+ */
+export async function getPublicContent(): Promise<{ missions: Mission[]; home: HomeContent }> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 60, expire: 86400 });
+  cacheTag(CONTENT_TAG);
+  const data = await fetchData();
+  return { missions: mergeMissions(data.missions), home: data.home };
 }
 
 export async function getGameContent(): Promise<GameContent> {

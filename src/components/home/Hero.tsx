@@ -12,13 +12,13 @@ export default function Hero({ t, heroUrl, lead }: { t: Dictionary; heroUrl: str
     <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_50%_20%,#8b7bff_0%,#5b45d6_45%,#2a1a6b_100%)]">
       {heroUrl ? (
         <div className="relative mx-auto aspect-[3/2] max-h-[78vh] w-full max-w-[1400px]">
-          <Image src={heroUrl} alt="" fill priority sizes="(max-width: 1400px) 100vw, 1400px" className="object-cover" />
+          <Image src={heroUrl} alt={t.pages.artAlt} fill priority sizes="(max-width: 1400px) 100vw, 1400px" className="object-cover" />
         </div>
       ) : (
         <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-16 sm:pt-14">
           <Logo t={t} />
           <div className="relative -mt-4 aspect-[16/9] w-full max-w-5xl">
-            <Image src={FALLBACK_ART} alt="" fill priority sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain object-bottom" />
+            <Image src={FALLBACK_ART} alt={t.meta.shareImageAlt} fill priority sizes="(max-width: 1024px) 100vw, 1024px" className="object-contain object-bottom" />
           </div>
         </div>
       )}
@@ -51,13 +51,13 @@ export default function Hero({ t, heroUrl, lead }: { t: Dictionary; heroUrl: str
 }
 
 // Logo de texto (solo cuando no hay arte subido): «FIRME POR LA», «PATRIA»
-// grande y lo que siga (p. ej. «Game») como sello; debajo de la franja
-// tricolor, la cinta «PATRIA MILAGRO».
+// grande y lo que siga (p. ej. «Game») como sello, sobre la
+// franja tricolor.
 function Logo({ t }: { t: Dictionary }) {
   const { top, big, tag } = splitTitle(t.home.title);
   return (
     <h1 className="relative z-10 flex -rotate-3 flex-col items-center pr-10 text-center font-display sm:pr-0 uppercase leading-[0.85] drop-shadow-[0_8px_0_rgba(20,10,50,0.55)]">
-      <span className="game-outline text-4xl text-white sm:text-6xl">{top}</span>
+      {top && <span className="game-outline text-4xl text-white sm:text-6xl">{top}</span>}
       <span className="relative">
         <span className="game-outline text-7xl text-accent sm:text-[9rem]">{big}</span>
         {tag && (
@@ -70,9 +70,6 @@ function Logo({ t }: { t: Dictionary }) {
         <span className="w-1/2 bg-[#fcd116]" />
         <span className="w-1/4 bg-[#003893]" />
         <span className="w-1/4 bg-[#ce1126]" />
-      </span>
-      <span className="mt-3 rotate-2 rounded-2xl border-4 border-white bg-[#003893] px-5 py-1.5 text-2xl text-white shadow-[0_6px_0_rgba(20,10,50,0.55)] sm:mt-4 sm:px-7 sm:text-5xl">
-        Patria <span className="text-accent">Milagro</span>
       </span>
     </h1>
   );

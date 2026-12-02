@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { CONTACT } from "@/config/contact";
 import { getDictionary, type Locale } from "@/i18n/dictionaries";
-import { KEYWORDS, KEYWORDS_EN, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { KEYWORDS, KEYWORDS_EN, OG_LOCALE, SHARE_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // SEO común de cada idioma: título y descripción, imagen para compartir (redes y
 // chats), indexación para Google y Bing, y verificación de Search Console y Bing
@@ -11,8 +11,6 @@ const verification: Metadata["verification"] = {
   google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
   other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
 };
-
-const OG_LOCALE: Record<Locale, string> = { es: "es_CO", en: "en_US" };
 
 export function siteMetadata(locale: Locale): Metadata {
   const t = getDictionary(locale);

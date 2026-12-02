@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { track } from "@vercel/analytics";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import StoreButtons from "@/components/StoreButtons";
 import UnityGame from "@/components/game/UnityGame";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -26,10 +27,21 @@ export default function GameExperience({
   footerStart?: ReactNode;
   footerEnd?: ReactNode;
 }) {
+  const loaded = useRef(false);
   const [completed, setCompleted] = useState<Completed | null>(null);
 
   const onGameEvent = useCallback((event: GameEvent) => {
-    if (event.type === "levelCompleted") setCompleted(event);
+    // Embudo en Vercel Analytics, sin datos de la persona: cargó, entró a un mapa, ganó o perdió.
+    if (event.type === "ready" && !loaded.current) {
+      loaded.current = true;
+      track("juego_cargado", { segundos: Math.round(performance.now() / 1000) });
+    }
+    if (event.type === "scene" && event.scene === "level") track("mapa_abierto");
+    if (event.type === "levelFailed") track("mision_fallida", { mapa: event.levelId, motivo: event.reason });
+    if (event.type === "levelCompleted") {
+      track("mision_cumplida", { mapa: event.levelId });
+      setCompleted(event);
+    }
   }, []);
 
   return (

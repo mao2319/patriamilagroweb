@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { CITIES } from "@/lib/cities";
 import type { Mission } from "@/lib/missions";
+import { cityPaths } from "@/lib/routes";
 
 // Color de cada ciudad mientras no tiene foto (el mismo orden que en el juego).
 const CITY_COLORS = ["#2e8ce0", "#e0528c", "#f98c26", "#38a861", "#8c5ce6"];
@@ -11,6 +13,7 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
   return (
     <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {missions.map((mission) => {
+        const city = CITIES.find((item) => item.id === mission.id);
         const ready = mission.status === "playable";
         // En inglés, los textos en inglés de /admin (si alguno quedó vacío, el de español).
         const english = t.locale === "en";
@@ -30,7 +33,7 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
               {mission.photoUrl ? (
                 <Image
                   src={mission.photoUrl}
-                  alt={mission.city}
+                  alt={t.pages.photoAlt.replace("{city}", mission.city)}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className={`object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none ${ready ? "" : "grayscale-[35%]"}`}
@@ -49,6 +52,11 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
             <div className="flex flex-1 flex-col gap-2 p-5">
               <h3 className="font-display text-2xl leading-tight">{title}</h3>
               <p className="flex-1 text-sm text-foreground/85">{text}</p>
+              {city && (
+                <Link href={cityPaths(city.slug)[t.locale]} prefetch={false} className="self-start text-sm font-semibold underline underline-offset-4">
+                  {t.pages.cityMore.replace("{city}", mission.city)}
+                </Link>
+              )}
               {ready ? (
                 <Link
                   href={t.routes.play}

@@ -1,6 +1,6 @@
-# Firme por la Patria — Portal web
+# Patria Milagro Game — Portal web
 
-Portal de la demo web del juego **Firme por la Patria**: presentación, instrucciones, carga del nivel de demostración (build WebGL de Unity) y pantalla final con la invitación a la versión completa en App Store, Google Play y Roblox.
+Portal de la demo web del juego **Patria Milagro Game**: presentación, instrucciones, carga del nivel de demostración (build WebGL de Unity) y pantalla final con la invitación a la versión completa en App Store, Google Play y Roblox.
 
 La lógica de la partida vive en el proyecto Unity (`mao2319/patriamilagrogame`). Este portal solo presenta el juego y reacciona a sus eventos (nivel completado o fallido).
 
