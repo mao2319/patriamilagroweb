@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { CITIES } from "@/lib/cities";
 import type { Mission } from "@/lib/missions";
-import { cityPaths } from "@/lib/routes";
+import { cityPaths, playMap } from "@/lib/routes";
 
 // Color de cada ciudad mientras no tiene foto (el mismo orden que en el juego).
 const CITY_COLORS = ["#2e8ce0", "#e0528c", "#f98c26", "#38a861", "#8c5ce6"];
@@ -59,7 +59,7 @@ export default function MissionCards({ t, missions }: { t: Dictionary; missions:
               )}
               {ready ? (
                 <Link
-                  href={t.routes.play}
+                  href={playMap(t.locale, mission.levelId)}
                   className="game-button mt-3 inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-white bg-game-green font-display text-xl uppercase tracking-wide text-white"
                 >
                   {t.home.missionPlay}

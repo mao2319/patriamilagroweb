@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import SiteNav from "@/components/SiteNav";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { PATHS, type LocalePaths } from "@/lib/routes";
+import { PATHS, playMap, type LocalePaths } from "@/lib/routes";
 
 // Marco de las páginas de contenido (ciudades y «Acerca del juego»).
 export default function InfoPage({ t, paths, title, lead, children }: { t: Dictionary; paths: LocalePaths; title: string; lead: string; children: ReactNode }) {
@@ -28,10 +28,10 @@ export default function InfoPage({ t, paths, title, lead, children }: { t: Dicti
   );
 }
 
-export function PlayButton({ t }: { t: Dictionary }) {
+export function PlayButton({ t, levelId = null }: { t: Dictionary; levelId?: string | null }) {
   return (
     <Link
-      href={PATHS.play[t.locale]}
+      href={playMap(t.locale, levelId)}
       className="game-button inline-flex min-h-14 items-center self-start rounded-2xl border-4 border-white bg-accent px-8 font-display text-2xl uppercase tracking-wide text-accent-ink"
     >
       {t.home.play}

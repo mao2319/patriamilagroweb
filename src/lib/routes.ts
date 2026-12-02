@@ -14,4 +14,7 @@ export const PATHS = {
   cities: { es: "/ciudades", en: "/en/cities" },
 } satisfies Record<string, LocalePaths>;
 
+/** El juego, abierto directo en un mapa (lo lee MapLink.cs en Unity). */
+export const playMap = (locale: Locale, levelId: string | null) => (levelId ? `${PATHS.play[locale]}?mapa=${levelId}` : PATHS.play[locale]);
+
 export const cityPaths = (slug: string): LocalePaths => ({ es: `${PATHS.cities.es}/${slug}`, en: `${PATHS.cities.en}/${slug}` });

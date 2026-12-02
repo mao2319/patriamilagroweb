@@ -41,7 +41,7 @@ export default async function CityPage({ locale, slug }: { locale: Locale; slug:
       )}
       {mission?.status === "playable" && (
         <div className="flex flex-col gap-3">
-          <PlayButton t={t} />
+          <PlayButton t={t} levelId={mission.levelId} />
           <p className="text-muted">{fill(t.pages.cityHow)}</p>
         </div>
       )}
