@@ -266,6 +266,24 @@ export interface PresenceDetail {
   today: number;
   week: number;
   players: { id: string; name: string; country: string | null; countryName: string; best: number; me: boolean; room: CoopSeat | null }[];
+  /** Jugadores con nombre que se conectaron hoy y esta semana (hora de Colombia). */
+  playersToday: number;
+  playersWeek: number;
+  /** Los de hoy y la semana, lo más reciente primero; ago: minutos desde su última conexión. */
+  todayPlayers: SeenPlayer[];
+  weekPlayers: SeenPlayer[];
+  /** Visitas de los últimos 7 días, hoy primero (YYYY-MM-DD). */
+  days: { day: string; value: number }[];
+}
+
+export interface SeenPlayer {
+  id: string;
+  name: string;
+  country: string | null;
+  countryName: string;
+  best: number;
+  me: boolean;
+  ago: number;
 }
 
 /** Sala abierta del jugador (para el botón «Unirse»): mapa y puestos ocupados. */
@@ -301,5 +319,26 @@ export async function presenceDetail(playerId: string | null, limit = 50, rooms:
       me: row.id === playerId,
       room: row.id !== playerId ? (rooms.get(row.id) ?? null) : null,
     })),
+    playersToday: count(data.playersToday),
+    playersWeek: count(data.playersWeek),
+    todayPlayers: seen(data.todayPlayers, playerId),
+    weekPlayers: seen(data.weekPlayers, playerId),
+    days: Array.isArray(data.days)
+      ? (data.days as { day: string; value: number }[]).map((row) => ({ day: String(row.day), value: count(row.value) }))
+      : [],
   };
+}
+
+function seen(value: unknown, playerId: string | null): SeenPlayer[] {
+  if (!Array.isArray(value)) return [];
+  const count = (v: unknown) => Math.max(0, Number(v ?? 0) || 0);
+  return (value as { id: string; name: string; country: string | null; best: number; ago: number }[]).map((row) => ({
+    id: row.id,
+    name: row.name,
+    country: row.country,
+    countryName: row.country ? countryName(row.country) : "",
+    best: count(row.best),
+    me: row.id === playerId,
+    ago: count(row.ago),
+  }));
 }

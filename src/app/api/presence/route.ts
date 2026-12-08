@@ -21,6 +21,8 @@ export async function POST(request: Request) {
 // Detalle al tocar el contador en el lobby: ?id=<jugador> (para marcarlo).
 // Responde { online, guests, views, today, week, players: [{ id, name, country, countryName, best, me, room }] };
 // room ({ level, mission, players, max }) si el jugador tiene una sala con puesto libre (botón «Unirse»).
+// Además playersToday/playersWeek, todayPlayers/weekPlayers (con ago: minutos desde su última
+// conexión) y days (visitas de los últimos 7 días) para las pestañas Hoy, Semana y Total.
 export async function GET(request: Request) {
   if (!rankingEnabled()) return Response.json({ error: "ranking-off" }, { status: 503 });
   const id = new URL(request.url).searchParams.get("id");
