@@ -16,6 +16,7 @@ import {
   replacePhoto,
   saveAd,
   saveHome,
+  saveContact,
   saveLobbyAds,
   saveMission,
   savePhrases,
@@ -100,6 +101,17 @@ export async function updateLobbyAds(_: FormState, form: FormData): Promise<Form
   await saveLobbyAds(enabled);
   refresh();
   return { ok: true, message: enabled ? "Vallas del lobby encendidas." : "Vallas del lobby apagadas: el juego ya no las muestra." };
+}
+
+export async function updateContact(_: FormState, form: FormData): Promise<FormState> {
+  if (!(await isAdmin())) return { message: "Tu sesión terminó. Vuelve a entrar." };
+  if (!canSaveMissions()) return { message: "Falta BLOB_READ_WRITE_TOKEN: no se puede guardar." };
+  const digits = String(form.get("whatsappNumber") ?? "").replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) return { message: "El WhatsApp debe tener el indicativo del país y el número (ej. 573016226348)." };
+  await saveContact({ whatsappNumber: digits, helpMessage: String(form.get("helpMessage") ?? "") });
+  updateTag(CONTENT_TAG);
+  refresh();
+  return { ok: true, message: "Guardado. El portal y el botón «Ayuda» del juego ya usan este número." };
 }
 
 export async function updatePhrases(_: FormState, form: FormData): Promise<FormState> {

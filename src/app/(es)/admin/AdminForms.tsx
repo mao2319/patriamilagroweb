@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useActionState, useState } from "react";
 import type { HomeContent } from "@/lib/missionStore";
+import { DEFAULT_HELP_MESSAGE, type ContactSettings } from "@/lib/contactSettings";
 import { DEFAULT_COOP_SUSPECTS, MAX_COINS, MAX_COOP_SUSPECTS, MAX_SUSPECTS, MAX_TIME_SECONDS, MIN_COINS, MIN_COOP_SUSPECTS, MIN_SUSPECTS, MIN_TIME_SECONDS, type Mission } from "@/lib/missions";
 import { MAX_TRACK_BYTES, MAX_TRACKS, MUSIC_PREFIX, MUSIC_TYPES, type MusicTrack } from "@/lib/music";
 import { AD_CITIES, DEFAULT_AD_SPACES, MAX_AD_SPACES, type Ad } from "@/lib/ads";
@@ -16,6 +17,7 @@ import {
   removeAd,
   removeMusic,
   updateAd,
+  updateContact,
   updateHome,
   updateLobbyAds,
   updateMission,
@@ -390,6 +392,41 @@ export function PhrasesEditor({ phrases }: { phrases: GamePhrases }) {
         </div>
         <button type="submit" disabled={pending} className={`${button} self-start`}>
           {pending ? "Guardando…" : "Guardar frases"}
+        </button>
+        {state.message && (
+          <p role="status" className={state.ok ? "text-accent" : "text-danger"}>
+            {state.message}
+          </p>
+        )}
+      </form>
+    </section>
+  );
+}
+
+export function ContactEditor({ contact }: { contact: ContactSettings }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(updateContact, {});
+  return (
+    <section className="flex flex-col gap-4 rounded-3xl bg-surface p-5 sm:p-6" aria-labelledby="contacto-titulo">
+      <div className="flex flex-col gap-1">
+        <h2 id="contacto-titulo" className="text-xl font-bold">
+          Contacto y ayuda
+        </h2>
+        <p className="text-sm text-muted">
+          El WhatsApp del portal y del botón «Ayuda» del lobby del juego. En el mensaje, <code className="text-foreground">{"{nombre}"}</code> y{" "}
+          <code className="text-foreground">{"{pais}"}</code> se cambian por el nombre del jugador y su país.
+        </p>
+      </div>
+      <form action={action} className="flex flex-col gap-4">
+        <label className="flex flex-col gap-2 text-sm font-semibold">
+          WhatsApp (indicativo y número, sin espacios)
+          <input name="whatsappNumber" inputMode="tel" defaultValue={contact.whatsappNumber} placeholder="573016226348" className={field} />
+        </label>
+        <label className="flex flex-col gap-2 text-sm font-semibold">
+          Mensaje por defecto
+          <textarea name="helpMessage" maxLength={300} defaultValue={contact.helpMessage} placeholder={DEFAULT_HELP_MESSAGE} className={`${field} min-h-24`} />
+        </label>
+        <button type="submit" disabled={pending} className={`${button} self-start`}>
+          {pending ? "Guardando…" : "Guardar contacto"}
         </button>
         {state.message && (
           <p role="status" className={state.ok ? "text-accent" : "text-danger"}>

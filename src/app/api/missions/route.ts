@@ -6,9 +6,9 @@ import { coopAliases, inviteMessages } from "@/lib/phrases";
 // frases de /admin (captura, al acercarse y del lobby). Respuesta corta en caché para no
 // consultar el Blob en cada visita.
 export async function GET() {
-  const { missions, splashUrl, season, phrases, music } = await getGameContent();
+  const { missions, splashUrl, season, phrases, music, contact } = await getGameContent();
   return Response.json(
-    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach, lobbyPhrases: phrases.lobby, coopAliases: coopAliases(phrases), invitePhrases: inviteMessages(phrases), music },
+    { missions, splashUrl, season: season ?? "", capturePhrases: phrases.capture, approachPhrases: phrases.approach, lobbyPhrases: phrases.lobby, coopAliases: coopAliases(phrases), invitePhrases: inviteMessages(phrases), music, contact },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=300" } },
   );
 }

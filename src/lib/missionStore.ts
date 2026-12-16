@@ -6,6 +6,9 @@ import { activeSeason, sanitizeSeasons, type SeasonId, type SeasonSettings } fro
 import { sanitizeAds, type Ad } from "@/lib/ads";
 import { emptyPhrases, sanitizePhrases, type GamePhrases } from "@/lib/phrases";
 import { MAX_TRACKS, sanitizeMusic, type MusicTrack } from "@/lib/music";
+import { defaultContact, sanitizeContact, type ContactSettings } from "@/lib/contactSettings";
+
+export type { ContactSettings };
 
 // Guardado de lo que se edita en /admin (misiones, imagen del splash y portada
 // del home), en
@@ -36,6 +39,8 @@ interface StoredData {
   lobbyAds: boolean;
   /** Canciones de fondo subidas en /admin (suenan al azar en los mapas). */
   music: MusicTrack[];
+  /** WhatsApp de ayuda y mensaje por defecto ({nombre} y {pais} los llena el juego). */
+  contact: ContactSettings;
 }
 
 export interface GameContent {
@@ -49,6 +54,7 @@ export interface GameContent {
   phrases: GamePhrases;
   lobbyAds: boolean;
   music: MusicTrack[];
+  contact: ContactSettings;
 }
 
 const emptyHome = (): HomeContent => ({ heroUrl: null, lead: "", leadEn: "" });
@@ -66,7 +72,7 @@ async function readData(): Promise<StoredData> {
 }
 
 async function fetchData(): Promise<StoredData> {
-  const empty: StoredData = { music: [], missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true };
+  const empty: StoredData = { music: [], missions: {}, splashUrl: null, home: emptyHome(), seasons: {}, ads: [], phrases: emptyPhrases(), lobbyAds: true, contact: defaultContact() };
   if (!canSaveMissions()) return empty;
   try {
     const blob = await head(DATA_PATH);
@@ -87,6 +93,7 @@ async function fetchData(): Promise<StoredData> {
       ads: sanitizeAds(record.ads),
       phrases: sanitizePhrases(record.phrases),
       lobbyAds: record.lobbyAds !== false,
+      contact: sanitizeContact(record.contact),
     };
   } catch {
     // Aún no se ha editado nada (o el Blob no responde): valores por defecto.
@@ -112,17 +119,17 @@ export const CONTENT_TAG = "game-content";
  * una vez, sin repetir primero lo de fábrica. Se renueva cada minuto o al
  * guardar en /admin. El juego sigue leyendo lo último por /api/missions.
  */
-export async function getPublicContent(): Promise<{ missions: Mission[]; home: HomeContent }> {
+export async function getPublicContent(): Promise<{ missions: Mission[]; home: HomeContent; contact: ContactSettings }> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 60, expire: 86400 });
   cacheTag(CONTENT_TAG);
   const data = await fetchData();
-  return { missions: mergeMissions(data.missions), home: data.home };
+  return { missions: mergeMissions(data.missions), home: data.home, contact: data.contact };
 }
 
 export async function getGameContent(): Promise<GameContent> {
   const data = await readData();
-  return { music: data.music, missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases, lobbyAds: data.lobbyAds };
+  return { music: data.music, missions: mergeMissions(data.missions), splashUrl: data.splashUrl, home: data.home, seasons: data.seasons, season: activeSeason(data.seasons), ads: data.ads, phrases: data.phrases, lobbyAds: data.lobbyAds, contact: data.contact };
 }
 
 /** Agrega una canción ya subida al Blob. Devuelve false si la lista está llena o la dirección no es válida. */
@@ -142,6 +149,13 @@ export async function removeMusicTrack(url: string): Promise<void> {
   data.music = data.music.filter((track) => track.url !== url);
   await writeData(data);
   await del(url).catch(() => undefined);
+}
+
+/** Guarda el WhatsApp de ayuda y su mensaje por defecto. */
+export async function saveContact(contact: ContactSettings): Promise<void> {
+  const data = await readData();
+  data.contact = sanitizeContact(contact);
+  await writeData(data);
 }
 
 /** Enciende o apaga las vallas de pauta del lobby. */

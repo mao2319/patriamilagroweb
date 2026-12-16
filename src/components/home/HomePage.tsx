@@ -17,7 +17,7 @@ import { structuredData } from "@/lib/site";
 // La misma página sirve los dos idiomas: «/» en español y «/en» en inglés.
 export default async function HomePage({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
-  const { missions, home } = await getPublicContent();
+  const { missions, home, contact } = await getPublicContent();
   // El texto de /admin en el idioma de la página; si no está, el de fábrica.
   const lead = (locale === "en" ? home.leadEn : home.lead) || t.home.lead;
   return (
@@ -68,7 +68,7 @@ export default async function HomePage({ locale }: { locale: Locale }) {
 
       <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-col gap-5 border-t border-foreground/10 px-4 py-8 sm:px-8">
         <SiteNav t={t} />
-        <Contact t={t} />
+        <Contact t={t} whatsappNumber={contact.whatsappNumber} />
         <p className="text-sm text-muted">{t.footer.fiction}</p>
       </footer>
     </main>

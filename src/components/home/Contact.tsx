@@ -10,8 +10,14 @@ const stroke = {
 } as const;
 
 // Creador del juego y cómo contactarlo (correo y WhatsApp con un mensaje listo).
-export default function Contact({ t }: { t: Dictionary }) {
-  const whatsapp = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(t.footer.whatsappMessage)}`;
+/** Muestra el número como «+57 301 622 6348» (el de Colombia) o «+<dígitos>». */
+function displayNumber(digits: string) {
+  const m = /^57(\d{3})(\d{3})(\d{4})$/.exec(digits);
+  return m ? `+57 ${m[1]} ${m[2]} ${m[3]}` : `+${digits}`;
+}
+
+export default function Contact({ t, whatsappNumber = CONTACT.whatsappNumber }: { t: Dictionary; whatsappNumber?: string }) {
+  const whatsapp = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(t.footer.whatsappMessage)}`;
   const item = "flex h-full min-h-20 items-center gap-3 rounded-2xl border-2 border-foreground/15 bg-surface px-4 py-3";
   const badge = "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-white p-2 text-white";
   return (
@@ -57,7 +63,7 @@ export default function Contact({ t }: { t: Dictionary }) {
           </span>
           <span className="flex flex-col leading-tight">
             <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t.footer.whatsappLabel}</span>
-            <span className="font-bold">{CONTACT.whatsappDisplay}</span>
+            <span className="font-bold">{displayNumber(whatsappNumber)}</span>
           </span>
         </a>
       </li>

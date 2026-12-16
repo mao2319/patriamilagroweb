@@ -5,7 +5,7 @@ import { canSaveMissions, getGameContent } from "@/lib/missionStore";
 import { listAdRequests } from "@/lib/adRequests";
 import { todayInColombia } from "@/lib/seasons";
 import StatsPanel from "./StatsPanel";
-import { AdsEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, MusicEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
+import { AdsEditor, ContactEditor, HomeEditor, LoginForm, LogoutButton, MissionEditor, MusicEditor, PhrasesEditor, SeasonEditor, SplashEditor } from "./AdminForms";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -35,7 +35,7 @@ async function AdminContent() {
   }
   if (!(await isAdmin())) return <LoginForm />;
 
-  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds, music }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
+  const [{ missions, splashUrl, home, seasons, season, ads, phrases, lobbyAds, music, contact }, requests] = await Promise.all([getGameContent(), listAdRequests()]);
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -50,6 +50,7 @@ async function AdminContent() {
       )}
       <StatsPanel />
       <HomeEditor home={home} />
+      <ContactEditor contact={contact} />
       <SplashEditor splashUrl={splashUrl} />
       <SeasonEditor seasons={seasons} active={season} />
       <AdsEditor ads={ads} missions={missions} requests={requests} today={todayInColombia()} lobbyAds={lobbyAds} />
